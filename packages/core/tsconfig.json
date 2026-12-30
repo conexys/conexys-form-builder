@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "@conexys/form-builder-schema": ["../schema/src/index.ts"]
+    }
+  },
+  "include": ["src"]
+}

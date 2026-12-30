@@ -80,8 +80,19 @@ function CanvasFieldCard({
         >
           <span aria-hidden="true">⋮⋮</span>
         </button>
-        <span className="cfb-field-card__type">{i18n.t(field.type)}</span>
-        <span className="cfb-field-card__name">{field.name}</span>
+        <button
+          type="button"
+          className="cfb-field-card__select"
+          aria-label={`${i18n.t(field.type)}: ${title}`}
+          aria-pressed={selected}
+          onClick={(event) => {
+            event.stopPropagation()
+            onSelect(field.id)
+          }}
+        >
+          <span className="cfb-field-card__type">{i18n.t(field.type)}</span>
+          <span className="cfb-field-card__name">{field.name}</span>
+        </button>
         <div className="cfb-field-card__actions">
           <button
             type="button"

@@ -1,7 +1,7 @@
 import type { I18n } from '@conexys/form-builder-core'
 
 import { cx } from '../field-utils'
-import type { FormBuilderActionButton } from './types'
+import type { FormBuilderActionButton, FormTemplate } from './types'
 
 interface BuilderToolbarProps {
   i18n: I18n
@@ -11,6 +11,7 @@ interface BuilderToolbarProps {
   hasFields: boolean
   readOnly: boolean
   actionButtons?: FormBuilderActionButton[]
+  templates?: FormTemplate[]
   onUndo: () => void
   onRedo: () => void
   onClear: () => void
@@ -18,6 +19,7 @@ interface BuilderToolbarProps {
   onRender: () => void
   onSave?: () => void
   onAction?: (button: FormBuilderActionButton) => void
+  onTemplate?: (templateId: string) => void
 }
 
 /** Barra superior del editor: historial, vistas, limpiar y acciones. */
@@ -29,6 +31,7 @@ export function BuilderToolbar({
   hasFields,
   readOnly,
   actionButtons,
+  templates,
   onUndo,
   onRedo,
   onClear,
@@ -36,6 +39,7 @@ export function BuilderToolbar({
   onRender,
   onSave,
   onAction,
+  onTemplate,
 }: BuilderToolbarProps) {
   return (
     <header className="cfb-builder__toolbar">
@@ -91,6 +95,27 @@ export function BuilderToolbar({
       </div>
 
       <div className="cfb-builder__spacer" />
+
+      {templates && templates.length > 0 ? (
+        <select
+          className="cfb-builder-select"
+          aria-label={i18n.t('builder.templates')}
+          value=""
+          disabled={readOnly}
+          onChange={(event) => {
+            if (event.target.value) {
+              onTemplate?.(event.target.value)
+            }
+          }}
+        >
+          <option value="">{i18n.t('builder.templates')}…</option>
+          {templates.map((template) => (
+            <option key={template.id} value={template.id}>
+              {template.label}
+            </option>
+          ))}
+        </select>
+      ) : null}
 
       <div className="cfb-builder__group">
         <button

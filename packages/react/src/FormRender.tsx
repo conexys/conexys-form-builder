@@ -59,6 +59,8 @@ export interface FormRenderProps {
   /** Id del formulario; también prefija los ids de los controles. */
   id?: string
   ariaLabel?: string
+  /** Dirección del texto (`ltr`/`rtl`). */
+  dir?: 'ltr' | 'rtl'
 }
 
 /** API imperativa de `<FormRender />`. */
@@ -94,6 +96,7 @@ export const FormRender = forwardRef<FormRenderRef, FormRenderProps>(function Fo
     className,
     id,
     ariaLabel,
+    dir,
   } = props
 
   const reactId = useId().replace(/:/g, '')
@@ -146,7 +149,7 @@ export const FormRender = forwardRef<FormRenderRef, FormRenderProps>(function Fo
   }
 
   return (
-    <div className={cx('cfb-form-wrapper', theme ? `cfb-theme-${theme}` : undefined)}>
+    <div className={cx('cfb-form-wrapper', theme ? `cfb-theme-${theme}` : undefined)} dir={dir}>
       <form
         id={formId}
         className={cx('cfb-form', `cfb-layout-${layout}`, className)}

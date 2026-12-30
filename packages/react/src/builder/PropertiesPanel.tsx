@@ -10,6 +10,12 @@ import {
 import type { FieldOption, FormField, I18n } from '@conexys/form-builder-core'
 
 import { cx, labelText } from '../field-utils'
+import {
+  getUserAttrDefinitions,
+  normalizeUserAttrOptions,
+  type TypeUserAttrs,
+  type UserAttrsMap,
+} from './user-attrs'
 
 const PLACEHOLDER_TYPES = new Set(['text', 'textarea', 'select', 'date', 'file', 'number', 'autocomplete'])
 const REQUIRED_TYPES = new Set([
@@ -40,6 +46,7 @@ interface PropertiesPanelProps {
   readOnly: boolean
   onUpdate: (patch: Partial<FormField>, mergeKey?: string) => void
   onClose: () => void
+  typeUserAttrs?: TypeUserAttrs
 }
 
 function getSubtype(field: FormField): string | undefined {
@@ -418,25 +425,175 @@ function attrInputToValue(input: string): unknown {
   return input
 }
 
+/** Inputs tipados declarados por el consumidor en `typeUserAttrs`. */
+function UserAttrsEditor({
+  field,
+  definitions,
+  i18n,
+  readOnly,
+  onChange,
+}: {
+  field: FormField
+  definitions: UserAttrsMap
+  i18n: I18n
+  readOnly: boolean
+  onChange: (next: Record<string, unknown>, mergeKey?: string) => void
+}) {
+  const attrs = field.attrs ?? {}
+  const entries = Object.entries(definitions)
+
+  if (entries.length === 0) {
+    return null
+  }
+
+  const update = (key: string, value: unknown, mergeKey?: string) => {
+    onChange({ ...attrs, [key]: value }, mergeKey)
+  }
+
+  return (
+    <section className="cfb-props__attrs cfb-props__user-attrs" aria-label={i18n.t('field.userAttrs')}>
+      <h3 className="cfb-props__section-title">{i18n.t('field.userAttrs')}</h3>
+      <div className="cfb-props__fields">
+        {entries.map(([key, definition]) => {
+          const type = definition.type ?? 'text'
+          const rawValue = attrs[key]
+          const mergeKey = `user:${field.id}:${key}`
+
+          if (type === 'checkbox') {
+            return (
+              <Flag
+                key={key}
+                label={definition.label}
+                checked={rawValue === true}
+                disabled={readOnly}
+                onChange={(checked) => update(key, checked, mergeKey)}
+              />
+            )
+          }
+
+          if (type === 'number') {
+            return (
+              <CommitNumberInput
+                key={`${key}:${String(rawValue ?? '')}`}
+                label={definition.label}
+                value={typeof rawValue === 'number' ? rawValue : undefined}
+                min={definition.min}
+                max={definition.max}
+                disabled={readOnly}
+                onCommit={(value) => update(key, value, mergeKey)}
+              />
+            )
+          }
+
+          if (type === 'select') {
+            const options = normalizeUserAttrOptions(definition.options)
+            if (definition.multiple === true) {
+              const selected = Array.isArray(rawValue)
+                ? rawValue.map(String)
+                : typeof rawValue === 'string' && rawValue !== ''
+                  ? [rawValue]
+                  : []
+              return (
+                <label key={key} className="cfb-props__field">
+                  <span className="cfb-props__label">{definition.label}</span>
+                  <select
+                    className="cfb-select cfb-select--sm"
+                    multiple
+                    value={selected}
+                    disabled={readOnly}
+                    onChange={(event) =>
+                      update(
+                        key,
+                        Array.from(event.target.selectedOptions).map((option) => option.value),
+                        mergeKey,
+                      )
+                    }
+                  >
+                    {options.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )
+            }
+            const current = rawValue === undefined ? '' : String(rawValue)
+            return (
+              <label key={key} className="cfb-props__field">
+                <span className="cfb-props__label">{definition.label}</span>
+                <select
+                  className="cfb-select cfb-select--sm"
+                  value={current}
+                  disabled={readOnly}
+                  onChange={(event) => update(key, event.target.value, mergeKey)}
+                >
+                  <option value="">—</option>
+                  {options.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )
+          }
+
+          if (type === 'textarea') {
+            return (
+              <label key={key} className="cfb-props__field">
+                <span className="cfb-props__label">{definition.label}</span>
+                <textarea
+                  className="cfb-textarea cfb-textarea--sm"
+                  rows={2}
+                  value={rawValue === undefined ? '' : String(rawValue)}
+                  placeholder={definition.placeholder}
+                  disabled={readOnly}
+                  onChange={(event) => update(key, event.target.value, mergeKey)}
+                />
+              </label>
+            )
+          }
+
+          return (
+            <label key={key} className="cfb-props__field">
+              <span className="cfb-props__label">{definition.label}</span>
+              <input
+                className="cfb-input cfb-input--sm"
+                value={rawValue === undefined ? '' : String(rawValue)}
+                placeholder={definition.placeholder}
+                disabled={readOnly}
+                onChange={(event) => update(key, event.target.value, mergeKey)}
+              />
+            </label>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
 /** Editor de `attrs` de la app (permisos, check, style, …). */
 function AttrsEditor({
   attrs,
   i18n,
   readOnly,
   onChange,
+  hiddenKeys = [],
 }: {
   attrs: Record<string, unknown>
   i18n: I18n
   readOnly: boolean
   onChange: (next: Record<string, unknown>, mergeKey?: string) => void
+  hiddenKeys?: string[]
 }) {
   const [newKey, setNewKey] = useState('')
   const [newValue, setNewValue] = useState('')
-  const entries = Object.entries(attrs)
+  const entries = Object.entries(attrs).filter(([key]) => !hiddenKeys.includes(key))
 
   const addAttribute = () => {
     const key = newKey.trim()
-    if (!key || key in attrs) {
+    if (!key || key in attrs || hiddenKeys.includes(key)) {
       return
     }
     onChange({ ...attrs, [key]: attrInputToValue(newValue) })
@@ -516,7 +673,14 @@ function AttrsEditor({
 }
 
 /** Panel de propiedades del campo seleccionado. */
-export function PropertiesPanel({ field, i18n, readOnly, onUpdate, onClose }: PropertiesPanelProps) {
+export function PropertiesPanel({
+  field,
+  i18n,
+  readOnly,
+  onUpdate,
+  onClose,
+  typeUserAttrs,
+}: PropertiesPanelProps) {
   if (!field) {
     return (
       <aside className="cfb-props" aria-label={i18n.t('properties')}>
@@ -533,6 +697,10 @@ export function PropertiesPanel({ field, i18n, readOnly, onUpdate, onClose }: Pr
   const showRequired = REQUIRED_TYPES.has(field.type)
   const hasValues = VALUE_TYPES.has(field.type)
   const controlConfig = getControlConfig(field)
+  const userAttrDefinitions = getUserAttrDefinitions(field.type, typeUserAttrs)
+  const userAttrKeys = Object.keys(userAttrDefinitions)
+  const updateAttrs = (next: Record<string, unknown>, mergeKey?: string) =>
+    onUpdate({ attrs: next }, mergeKey ? `${mergeKey}:${field.id}` : undefined)
 
   return (
     <aside className="cfb-props" aria-label={`${i18n.t('properties')}: ${label}`}>
@@ -874,14 +1042,21 @@ export function PropertiesPanel({ field, i18n, readOnly, onUpdate, onClose }: Pr
 
       {hasValues ? <OptionsEditor field={field} i18n={i18n} readOnly={readOnly} onUpdate={onUpdate} /> : null}
 
+      <UserAttrsEditor
+        field={field}
+        definitions={userAttrDefinitions}
+        i18n={i18n}
+        readOnly={readOnly}
+        onChange={updateAttrs}
+      />
+
       <AttrsEditor
         key={field.id}
         attrs={field.attrs ?? {}}
         i18n={i18n}
         readOnly={readOnly}
-        onChange={(next, mergeKey) =>
-          onUpdate({ attrs: next }, mergeKey ? `${mergeKey}:${field.id}` : undefined)
-        }
+        hiddenKeys={userAttrKeys}
+        onChange={updateAttrs}
       />
     </aside>
   )

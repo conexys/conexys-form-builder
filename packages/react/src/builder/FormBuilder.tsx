@@ -44,6 +44,8 @@ import { ControlPalette } from './ControlPalette'
 import { PropertiesPanel } from './PropertiesPanel'
 import { PALETTE_ICONS, createDefaultField } from './defaults'
 import { CANVAS_DROPPABLE_ID, resolveDrop, type DragSource } from './dnd-utils'
+import { applyUserAttrDefaults } from './user-attrs'
+import { runUserEvents } from './user-events'
 import type {
   BuilderDevice,
   BuilderView,
@@ -65,6 +67,7 @@ export const FormBuilder = forwardRef<FormBuilderRef, FormBuilderProps>(function
     onAddField,
     onRemoveField,
     onMoveField,
+    onFieldUpdate,
     onFieldSelect,
     onOpenFieldEdit,
     onCloseFieldEdit,
@@ -74,6 +77,7 @@ export const FormBuilder = forwardRef<FormBuilderRef, FormBuilderProps>(function
     className,
     id,
     ariaLabel,
+    dir,
   } = props
 
   const [store] = useState(() =>
@@ -102,13 +106,16 @@ export const FormBuilder = forwardRef<FormBuilderRef, FormBuilderProps>(function
 
   const callbacksRef = useRef({
     onChange,
+    onSave,
     onAddField,
     onRemoveField,
     onMoveField,
+    onFieldUpdate,
     onFieldSelect,
     onOpenFieldEdit,
     onCloseFieldEdit,
     onClear,
+    typeUserEvents: options.typeUserEvents,
   })
   const lastSelectedRef = useRef<string | null>(null)
   const suppressChangeRef = useRef(false)
@@ -117,13 +124,16 @@ export const FormBuilder = forwardRef<FormBuilderRef, FormBuilderProps>(function
   useEffect(() => {
     callbacksRef.current = {
       onChange,
+      onSave,
       onAddField,
       onRemoveField,
       onMoveField,
+      onFieldUpdate,
       onFieldSelect,
       onOpenFieldEdit,
       onCloseFieldEdit,
       onClear,
+      typeUserEvents: options.typeUserEvents,
     }
   })
 
@@ -136,12 +146,35 @@ export const FormBuilder = forwardRef<FormBuilderRef, FormBuilderProps>(function
       switch (event.type) {
         case 'field:add':
           callbacks.onAddField?.(event.field, event.index)
+          runUserEvents(
+            'onAdd',
+            { field: event.field, definition: nextState.definition, event },
+            callbacks.typeUserEvents,
+          )
           break
         case 'field:remove':
           callbacks.onRemoveField?.(event.field)
+          runUserEvents(
+            'onRemove',
+            { field: event.field, definition: nextState.definition, event },
+            callbacks.typeUserEvents,
+          )
           break
         case 'field:move':
           callbacks.onMoveField?.(event.field, event.from, event.to)
+          break
+        case 'field:update':
+          callbacks.onFieldUpdate?.(event.field, event.previous)
+          runUserEvents(
+            'onChange',
+            {
+              field: event.field,
+              previous: event.previous,
+              definition: nextState.definition,
+              event,
+            },
+            callbacks.typeUserEvents,
+          )
           break
         case 'field:select': {
           callbacks.onFieldSelect?.(event.id)
@@ -183,7 +216,8 @@ export const FormBuilder = forwardRef<FormBuilderRef, FormBuilderProps>(function
     }
   }, [store, value])
 
-  // Atajos: Ctrl/Cmd+Z deshace; Ctrl/Cmd+Shift+Z o Ctrl+Y rehace.
+  // Atajos: Ctrl/Cmd+Z / Shift+Z / Y (historial), Ctrl/Cmd+S (guardar),
+  // Ctrl/Cmd+D (duplicar seleccionado), Escape (cerrar panel), Delete (eliminar seleccionado).
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (readOnly) {
@@ -193,16 +227,44 @@ export const FormBuilder = forwardRef<FormBuilderRef, FormBuilderProps>(function
       if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) {
         return
       }
-      if (!event.metaKey && !event.ctrlKey) {
+      const key = event.key.toLowerCase()
+      if (event.metaKey || event.ctrlKey) {
+        if (key === 'z' && !event.shiftKey) {
+          event.preventDefault()
+          store.undo()
+        } else if ((key === 'z' && event.shiftKey) || key === 'y') {
+          event.preventDefault()
+          store.redo()
+        } else if (key === 's') {
+          const save = callbacksRef.current.onSave
+          if (save) {
+            event.preventDefault()
+            const current = store.getState().definition
+            save(current, getFormData(current))
+          }
+        } else if (key === 'd') {
+          const selectedId = store.getState().selectedId
+          if (selectedId) {
+            event.preventDefault()
+            const copy = store.duplicateField(selectedId)
+            store.selectField(copy.id)
+          }
+        }
         return
       }
-      const key = event.key.toLowerCase()
-      if (key === 'z' && !event.shiftKey) {
-        event.preventDefault()
-        store.undo()
-      } else if ((key === 'z' && event.shiftKey) || key === 'y') {
-        event.preventDefault()
-        store.redo()
+      if (event.key === 'Escape') {
+        if (store.getState().selectedId !== null) {
+          store.selectField(null)
+        }
+      } else if (event.key === 'Delete') {
+        const selectedId = store.getState().selectedId
+        if (selectedId) {
+          try {
+            store.removeField(selectedId)
+          } catch {
+            // Campo inexistente: nada que eliminar.
+          }
+        }
       }
     }
     window.addEventListener('keydown', handleKeyDown)
@@ -236,10 +298,11 @@ export const FormBuilder = forwardRef<FormBuilderRef, FormBuilderProps>(function
           },
         })
       }
+      field = applyUserAttrDefaults(field, type, options.typeUserAttrs)
       store.addField(field, index)
       store.selectField(field.id)
     },
-    [i18n, readOnly, store],
+    [i18n, options.typeUserAttrs, readOnly, store],
   )
 
   const handlePaletteAdd = useCallback(
@@ -318,7 +381,21 @@ export const FormBuilder = forwardRef<FormBuilderRef, FormBuilderProps>(function
       if (readOnly) {
         return
       }
+      const source = store.getState().definition.fields.find((field) => field.id === fieldId)
       const copy = store.duplicateField(fieldId)
+      if (source) {
+        const index = store.getState().definition.fields.findIndex((field) => field.id === copy.id)
+        runUserEvents(
+          'onClone',
+          {
+            field: copy,
+            source,
+            definition: store.getState().definition,
+            event: { type: 'field:add', field: copy, index },
+          },
+          callbacksRef.current.typeUserEvents,
+        )
+      }
       store.selectField(copy.id)
     },
     [readOnly, store],
@@ -351,6 +428,18 @@ export const FormBuilder = forwardRef<FormBuilderRef, FormBuilderProps>(function
       button.onClick?.(store.getState().definition)
     },
     [store],
+  )
+
+  const handleTemplate = useCallback(
+    (templateId: string) => {
+      const template = options.templates?.find((candidate) => candidate.id === templateId)
+      if (!template || readOnly) {
+        return
+      }
+      store.reset(template.definition)
+      setView('edit')
+    },
+    [options.templates, readOnly, store],
   )
 
   const updateSelected = useCallback(
@@ -430,6 +519,7 @@ export const FormBuilder = forwardRef<FormBuilderRef, FormBuilderProps>(function
       )}
       role={ariaLabel ? 'region' : undefined}
       aria-label={ariaLabel}
+      dir={dir}
       data-testid="cfb-builder"
     >
       {view === 'render' ? (
@@ -446,6 +536,7 @@ export const FormBuilder = forwardRef<FormBuilderRef, FormBuilderProps>(function
             theme={resolvedTheme}
             controlConfig={options.controlConfig}
             ariaLabel={ariaLabel}
+            dir={dir}
           />
         </div>
       ) : (
@@ -459,6 +550,7 @@ export const FormBuilder = forwardRef<FormBuilderRef, FormBuilderProps>(function
               hasFields={state.definition.fields.length > 0}
               readOnly={readOnly}
               actionButtons={options.actionButtons}
+              templates={options.templates}
               onUndo={() => store.undo()}
               onRedo={() => store.redo()}
               onClear={handleClear}
@@ -466,6 +558,7 @@ export const FormBuilder = forwardRef<FormBuilderRef, FormBuilderProps>(function
               onRender={() => setView('render')}
               onSave={onSave ? handleSave : undefined}
               onAction={handleAction}
+              onTemplate={handleTemplate}
             />
           ) : null}
 
@@ -493,6 +586,7 @@ export const FormBuilder = forwardRef<FormBuilderRef, FormBuilderProps>(function
                     theme={resolvedTheme}
                     controlConfig={options.controlConfig}
                     ariaLabel={ariaLabel}
+                    dir={dir}
                   />
                 </div>
               </div>
@@ -530,6 +624,7 @@ export const FormBuilder = forwardRef<FormBuilderRef, FormBuilderProps>(function
                   readOnly={readOnly}
                   onUpdate={updateSelected}
                   onClose={handleClose}
+                  typeUserAttrs={options.typeUserAttrs}
                 />
               </div>
               <DragOverlay>

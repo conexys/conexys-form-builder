@@ -7,6 +7,8 @@ import type {
 } from '@conexys/form-builder-core'
 
 import type { ControlConfigMap } from '../controls/registry'
+import type { TypeUserAttrs } from './user-attrs'
+import type { TypeUserEvents } from './user-events'
 
 /** Vistas del editor. */
 export type BuilderView = 'edit' | 'preview' | 'render'
@@ -23,6 +25,14 @@ export interface FormBuilderActionButton {
   onClick?: (definition: FormDefinition) => void
 }
 
+/** Plantilla de formulario (preset JSON) que se puede cargar desde la toolbar. */
+export interface FormTemplate {
+  id: string
+  label: string
+  description?: string
+  definition: FormDefinition
+}
+
 /** Opciones del editor. */
 export interface FormBuilderOptions {
   locale?: string
@@ -35,6 +45,12 @@ export interface FormBuilderOptions {
   actionButtons?: FormBuilderActionButton[]
   /** Configuración por tipo para controles personalizados (`controlConfig[type]`). */
   controlConfig?: ControlConfigMap
+  /** Atributos personalizados por tipo de campo (clave `'*'` para todos). */
+  typeUserAttrs?: TypeUserAttrs
+  /** Eventos de usuario por tipo de campo (clave `'*'` para todos). */
+  typeUserEvents?: TypeUserEvents
+  /** Plantillas (presets JSON) seleccionables desde la toolbar. */
+  templates?: FormTemplate[]
 }
 
 /** Props de `<FormBuilder />`. */
@@ -50,6 +66,7 @@ export interface FormBuilderProps {
   onAddField?: (field: FormField, index: number) => void
   onRemoveField?: (field: FormField) => void
   onMoveField?: (field: FormField, from: number, to: number) => void
+  onFieldUpdate?: (field: FormField, previous: FormField) => void
   onFieldSelect?: (id: string | null) => void
   onOpenFieldEdit?: (id: string) => void
   onCloseFieldEdit?: (id: string | null) => void
@@ -59,6 +76,8 @@ export interface FormBuilderProps {
   className?: string
   id?: string
   ariaLabel?: string
+  /** Dirección del texto (`ltr`/`rtl`). */
+  dir?: 'ltr' | 'rtl'
 }
 
 /** API imperativa de `<FormBuilder />`. */

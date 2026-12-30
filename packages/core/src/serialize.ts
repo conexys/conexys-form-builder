@@ -1,4 +1,9 @@
-import { parseDefinition, type FormDefinition, type FormField } from '@conexys/form-builder-schema'
+import {
+  parseDefinition,
+  toComponentForm,
+  type FormDefinition,
+  type FormField,
+} from '@conexys/form-builder-schema'
 
 import type { FormValue, FormValues } from './types'
 
@@ -12,6 +17,14 @@ export interface SerializeOptions {
 export function serializeDefinition(definition: FormDefinition, options: SerializeOptions = {}): string {
   const parsed = parseDefinition(definition)
   return JSON.stringify(parsed, null, options.pretty ? 2 : undefined)
+}
+
+/**
+ * Serializa una definición al formato de componentes de aplicación
+ * (`component`, `items: [{ item, textitem }]`, metadatos de la app en el nivel superior).
+ */
+export function serializeComponentForm(definition: FormDefinition, options: SerializeOptions = {}): string {
+  return JSON.stringify(toComponentForm(definition), null, options.pretty ? 2 : undefined)
 }
 
 function defaultValueForField(field: FormField): FormValue | undefined {

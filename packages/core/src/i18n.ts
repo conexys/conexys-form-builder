@@ -69,6 +69,7 @@ export const messagesEs: MessageDictionary = {
   removeOption: 'Quitar opción',
   optionLabel: 'Etiqueta',
   optionValue: 'Valor',
+  selectPlaceholder: 'Selecciona una opción',
   close: 'Cerrar',
   cancel: 'Cancelar',
   confirm: 'Confirmar',
@@ -81,6 +82,16 @@ export const messagesEs: MessageDictionary = {
   edit: 'Editar',
   delete: 'Eliminar',
   duplicate: 'Duplicar',
+  'validation.required': 'Este campo es obligatorio',
+  'validation.minLength': 'Mínimo {min} caracteres',
+  'validation.maxLength': 'Máximo {max} caracteres',
+  'validation.pattern': 'El formato no es válido',
+  'validation.email': 'Introduce un correo electrónico válido',
+  'validation.url': 'Introduce una URL válida',
+  'validation.number': 'Introduce un número válido',
+  'validation.option': 'Selecciona una opción válida',
+  'validation.min': 'El valor mínimo es {min}',
+  'validation.max': 'El valor máximo es {max}',
 }
 
 /** Mensajes por defecto en inglés. */
@@ -134,6 +145,7 @@ export const messagesEn: MessageDictionary = {
   removeOption: 'Remove option',
   optionLabel: 'Label',
   optionValue: 'Value',
+  selectPlaceholder: 'Select an option',
   close: 'Close',
   cancel: 'Cancel',
   confirm: 'Confirm',
@@ -146,6 +158,16 @@ export const messagesEn: MessageDictionary = {
   edit: 'Edit',
   delete: 'Delete',
   duplicate: 'Duplicate',
+  'validation.required': 'This field is required',
+  'validation.minLength': 'At least {min} characters',
+  'validation.maxLength': 'At most {max} characters',
+  'validation.pattern': 'Invalid format',
+  'validation.email': 'Enter a valid email address',
+  'validation.url': 'Enter a valid URL',
+  'validation.number': 'Enter a valid number',
+  'validation.option': 'Select a valid option',
+  'validation.min': 'Minimum value is {min}',
+  'validation.max': 'Maximum value is {max}',
 }
 
 /** Diccionarios por defecto. */

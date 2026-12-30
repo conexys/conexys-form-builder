@@ -16,14 +16,30 @@ export {
   parseDefinition,
   parseField,
   safeParseDefinition,
+  toComponentForm,
 } from '@conexys/form-builder-schema'
 export type {
+  AutocompleteField,
+  ButtonField,
+  CheckboxField,
+  CheckboxGroupField,
+  CustomField,
+  DateField,
   DefinitionIssue,
   FieldOption,
   FieldType,
+  FileField,
   FormDefinition,
-  FormField,
   FormDefinitionMeta,
+  FormField,
+  HeaderField,
+  HiddenField,
+  NumberField,
+  ParagraphField,
+  RadioGroupField,
+  SelectField,
+  TextField,
+  TextareaField,
 } from '@conexys/form-builder-schema'
 
 export {
@@ -41,7 +57,7 @@ export { createEventBus, type EventBus } from './events'
 export { FormStoreError } from './errors'
 export { createI18n, defaultMessages, messagesEn, messagesEs } from './i18n'
 export type { I18n, I18nOverrides, MessageDictionary, MessageParams } from './i18n'
-export { getFormData, serializeDefinition } from './serialize'
+export { getFormData, serializeComponentForm, serializeDefinition } from './serialize'
 export type { SerializeOptions } from './serialize'
 export { createFormStore } from './store'
 export type {

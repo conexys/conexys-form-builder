@@ -29,7 +29,7 @@ const values = getFormData(store.getState().definition)
 
 - `createFormStore(initial?, { historyLimit? })` → `getState`, `subscribe`, `addField`, `removeField`, `moveField`, `duplicateField`, `updateField`, `reorderFields`, `setFields`, `clearFields`, `selectField`, `undo`, `redo`, `canUndo`, `canRedo`, `destroy`.
 - Comandos puros: `addField`, `removeField`, `moveField`, `updateField`, `reorderFields`, `clearFields`.
-- `serializeDefinition`, `getFormData`.
+- `serializeDefinition`, `serializeComponentForm`, `getFormData`.
 - `createI18n` (diccionarios `es`/`en`).
 - `createEventBus`.
 

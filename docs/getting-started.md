@@ -2,7 +2,7 @@
 
 `@conexys/form-builder` permite **construir formularios visualmente** y **renderizarlos** en cualquier aplicación React a partir de un JSON.
 
-> **Estado (F3):** `<FormRender />`, `useFormRender`, validación y el editor `<FormBuilder />` ya están disponibles.
+> **Estado (F4):** `<FormRender />`, `useFormRender`, validación, el editor `<FormBuilder />` y los controles personalizados (`registerControl`) ya están disponibles.
 
 ## Instalación
 
@@ -86,7 +86,7 @@ export function MiEditor() {
 }
 ```
 
-El editor incluye paleta, lienzo drag & drop, panel de propiedades (con `attrs` de la app como `permission`), toolbar con undo/redo y vistas de preview/render. Detalles en [Editor visual](./editor.md).
+El editor incluye paleta, lienzo drag & drop, panel de propiedades completo (subtipos, opciones, `attrs` de la app como `permission`), toolbar con undo/redo y vistas de preview/render. Detalles en [Editor visual](./editor.md) y [Controles personalizados](./controles-personalizados.md).
 
 ## Qué guardar en el backend
 

@@ -8,6 +8,7 @@ Para quien construye y mantiene formularios con el paquete.
 
 - [Primeros pasos](./getting-started.md)
 - [Controles](./controles.md)
+- [Controles personalizados](./controles-personalizados.md)
 - [Temas y estilos](./temas.md)
 - [Editor visual](./editor.md)
 - [Migrar formularios existentes](./migrar-formularios-existentes.md)
@@ -32,7 +33,7 @@ Para quien integra el paquete en una aplicación o contribuye al código.
 | F1   | Modelo JSON, adaptador de componentes, store, comandos, i18n | ✅     |
 | F2   | `<FormRender>`, controles base, temas, validación            | ✅     |
 | F3   | `<FormBuilder>`, atajos y edición                            | ✅     |
-| F4   | Controles y subtipos completos                               | ⏳     |
+| F4   | Controles y subtipos completos, `registerControl`            | ✅     |
 | F5   | Extensibilidad (attrs, eventos, plugins, i18n)               | ⏳     |
 | F6   | Recetas y demo publicable                                    | ⏳     |
 | F7   | Publicación y CI                                             | ⏳     |

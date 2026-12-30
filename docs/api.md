@@ -1,14 +1,14 @@
 # API pública
 
-> **Estado:** `schema` y `core` (F1), `<FormRender />` + `useFormRender` + validación (F2) y `<FormBuilder />` (F3) implementados y con tests. La extensibilidad (attrs/eventos de usuario, plugins, i18n completa, plantillas, RTL) llega en F4–F5.
+> **Estado:** `schema` y `core` (F1), `<FormRender />` + `useFormRender` + validación (F2), `<FormBuilder />` (F3) y controles/subtipos completos + `registerControl` (F4) implementados y con tests. `typeUserAttrs`/`typeUserEvents`, plugins, plantillas, RTL y a11y revisada llegan en F5.
 
 ## Paquetes
 
-| Paquete                        | Estado   | Uso                                                                            |
-| ------------------------------ | -------- | ------------------------------------------------------------------------------ |
-| `@conexys/form-builder-schema` | ✅ F1    | Tipos, validación, normalización, migraciones y adaptadores de formato         |
-| `@conexys/form-builder-core`   | ✅ F1    | Store, comandos, historial, serialización, valores por defecto, i18n y eventos |
-| `@conexys/form-builder`        | ✅ F2–F3 | `<FormRender />`, `useFormRender`, validación, `<FormBuilder />` y estilos     |
+| Paquete                        | Estado   | Uso                                                                                                    |
+| ------------------------------ | -------- | ------------------------------------------------------------------------------------------------------ |
+| `@conexys/form-builder-schema` | ✅ F1    | Tipos, validación, normalización, migraciones y adaptadores de formato                                 |
+| `@conexys/form-builder-core`   | ✅ F1    | Store, comandos, historial, serialización, valores por defecto, i18n y eventos                         |
+| `@conexys/form-builder`        | ✅ F2–F4 | `<FormRender />`, `useFormRender`, `<FormBuilder />`, controles completos, `registerControl` y estilos |
 
 ## `@conexys/form-builder`
 
@@ -70,6 +70,7 @@ Renderer controlado de una definición. Incluye label real, `name`, `required`, 
 | `layout`           | `'vertical' \| 'horizontal' \| 'inline'` | Disposición                                                   |
 | `disabled`         | `boolean`                                | Deshabilita todos los controles                               |
 | `readOnly`         | `boolean`                                | Solo lectura: no emite cambios desde la UI                    |
+| `controlConfig`    | `ControlConfigMap`                       | Configuración por tipo para controles personalizados          |
 | `submitLabel`      | `string`                                 | Si se indica, añade un botón de envío al final                |
 | `nativeValidation` | `boolean`                                | Usa la validación nativa del navegador (`noValidate = false`) |
 | `className`        | `string`                                 | Clase extra para el `<form>`                                  |
@@ -335,7 +336,7 @@ Editor visual de formularios. Controlado si se pasa `value`; no controlado si so
 
 `FormBuilderRef`: `getData()`, `setData(definition)`, `clear()`, `showData()` (JSON legible), `toggleFieldEdit(id)`, `closeAllFieldEdit()`, `undo()`, `redo()`, `validate()`.
 
-`FormBuilderOptions` (implementadas en F3): `locale`, `messages`, `theme`, `readOnly`, `showToolbar`, `historyLimit`, `actionButtons` (`{ id, label, className?, disabled?, onClick(definition) }[]`). El resto de opciones previstas en el diseño (`controls`, `controlOrder`, `typeUserAttrs`, `typeUserEvents`, `templates`, `inputSets`, `preview`, `scrollToFieldOnAdd`) se incorporan en F4–F5.
+`FormBuilderOptions` (F3–F4): `locale`, `messages`, `theme`, `readOnly`, `showToolbar`, `historyLimit`, `actionButtons` (`{ id, label, className?, disabled?, onClick(definition) }[]`), `controlConfig`. Las opciones previstas en el diseño (`controls`, `controlOrder`, `typeUserAttrs`, `typeUserEvents`, `templates`, `inputSets`, `preview`, `scrollToFieldOnAdd`) se incorporan en F5.
 
 **Interacción**: paleta con clic y drag & drop (`dnd-kit`), reordenación con asa (puntero y teclado), duplicar/eliminar, atajos `Ctrl/Cmd+Z`, `Ctrl/Cmd+Shift+Z`, `Ctrl+Y`, panel de propiedades básico + editor de `attrs`, vista previa con anchos Escritorio/Tablet/Móvil y modo render.
 
@@ -343,3 +344,40 @@ Editor visual de formularios. Controlado si se pasa `value`; no controlado si so
 
 - `createDefaultField(type, definition, i18n)` → campo válido con defaults razonables e `id`/`name` únicos.
 - `PALETTE_TYPES` y `PALETTE_ICONS` → tipos e iconos de la paleta.
+
+### Panel de propiedades (F4)
+
+Además de `label`, `name`, `required`, `placeholder`, `description`, `className`, `style` y `attrs`, el panel edita por tipo:
+
+- `subtype` en `text`, `date`, `number`, `header` y `button`.
+- `values` (opciones) en `select`, `checkbox-group`, `radio-group` y `autocomplete`: etiqueta, valor, seleccionada, deshabilitada, añadir, quitar y reordenar.
+- `multiple` en `select` y `file`; `accept` en `file`; `inline` en grupos; `toggle` en `checkbox-group`/`checkbox`; `checked` en `checkbox`.
+- `minLength`/`maxLength`/`pattern`/`autocomplete` en `text`; `rows`/longitudes en `textarea`; `min`/`max`/`step` en `number` y `date`.
+- `value` en `hidden`; `buttonStyle` en `button`; `controlConfig` (JSON validado) en `custom`.
+
+### Controles personalizados (`registerControl`)
+
+```ts
+import {
+  registerControl,
+  unregisterControl,
+  getControl,
+  getRegisteredControls,
+  type ControlComponentProps,
+  type ControlDefinition,
+} from '@conexys/form-builder'
+
+registerControl({
+  type: 'rating',
+  label: 'Valoración',
+  icon: '★',
+  component: RatingInput, // ComponentType<ControlComponentProps>
+  defaultField: { description: 'Puntúa del 1 al 5', controlConfig: { max: 5 } },
+})
+```
+
+- El campo se guarda en JSON como `type: 'custom'` con `controlConfig.type: 'rating'`.
+- `ControlComponentProps`: `field`, `value`, `onChange(value)`, `onBlur`, `id`, `name`, `disabled`, `readOnly`, `error?`, `i18n`, `config`.
+- `config` = `controlConfig[type]` de las props/opciones del formulario + `field.controlConfig`.
+- Si el control no está registrado, `custom` muestra el marcador `Personalizado: <type>`.
+- Guía: [Controles personalizados](./controles-personalizados.md).

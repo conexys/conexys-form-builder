@@ -1,6 +1,6 @@
 # Editor visual
 
-> **Estado (F3):** `<FormBuilder />` con paleta, lienzo drag & drop, panel de propiedades (incluidos `attrs` de la app), toolbar con undo/redo, vista previa responsive y modo render. La edición de opciones de `select`/grupos y los `typeUserAttrs` llegan en F4–F5.
+> **Estado (F4):** `<FormBuilder />` con paleta, lienzo drag & drop, panel de propiedades completo (subtipos, opciones, flags, límites, `controlConfig` y `attrs` de la app), controles registrados con `registerControl`, toolbar con undo/redo, vista previa responsive y modo render. `typeUserAttrs`/`typeUserEvents`, plantillas y plugins llegan en F5.
 
 ## Uso básico
 
@@ -114,8 +114,18 @@ Los atajos se ignoran mientras se escribe en un input, textarea o select (ahí `
 | `undo()` / `redo()`   | Deshacer / rehacer (devuelven `boolean`)             |
 | `validate()`          | Valida y devuelve la definición normalizada          |
 
-## Limitaciones de F3
+## Panel de propiedades completo (F4)
 
-- No se editan todavía las **opciones (`values`) de select, radio-group, checkbox-group ni autocomplete** (se hará en F4).
-- No hay edición de `subtype` en el panel; se añadirá con los controles completos (F4).
-- Los `typeUserAttrs`/`typeUserEvents`, plantillas y plugins llegan en F5; mientras tanto los `attrs` de la app se editan en la sección de atributos.
+Además de lo anterior, el panel edita:
+
+- **Subtipo** en `text`, `date`, `number`, `header` y `button`.
+- **Opciones (`values`)** en `select`, `checkbox-group`, `radio-group` y `autocomplete`: etiqueta, valor, seleccionada, deshabilitada, añadir, quitar y reordenar con ↑/↓.
+- **Flags**: `multiple` (select/file), `accept` (file), `inline` (grupos), `toggle` (checkbox-group/checkbox), `checked` (checkbox).
+- **Límites y validación**: `minLength`, `maxLength`, `pattern`, `autocomplete` (text); `rows`, `minLength`, `maxLength` (textarea); `min`, `max`, `step` (number/date).
+- **Otros**: `value` (hidden), `buttonStyle` (button) y `controlConfig` como JSON validado (custom).
+- **Controles registrados**: aparecen en la paleta como un botón más; su `defaultField` se aplica al añadirlos. Ver [Controles personalizados](./controles-personalizados.md).
+
+## Pendiente (F5)
+
+- `typeUserAttrs` / `typeUserEvents`, plugins de control y plantillas.
+- i18n completa, RTL y revisión final de accesibilidad.

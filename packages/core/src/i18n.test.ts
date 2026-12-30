@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { createI18n, defaultMessages, messagesEn, messagesEs } from './index'
+import { createI18n, defaultMessages, messagesEn, messagesEs, registerMessages } from './index'
 
 describe('createI18n', () => {
   it('expone mensajes es y en con las mismas claves', () => {
@@ -34,5 +34,17 @@ describe('createI18n', () => {
     expect(i18n.t('text')).toBe('Texte')
     expect(i18n.t('select')).toBe('Select')
     expect(i18n.messages.text).toBe('Texte')
+  })
+
+  it('mezcla mensajes globales registrados (plugins) y los overrides de instancia ganan', () => {
+    registerMessages('xx-test', { text: 'XText', saludo: 'Hola {nombre}' })
+
+    const i18n = createI18n('xx-test')
+    expect(i18n.t('text')).toBe('XText')
+    expect(i18n.t('select')).toBe('Select')
+    expect(i18n.t('saludo', { nombre: 'Ana' })).toBe('Hola Ana')
+
+    const overridden = createI18n('xx-test', { 'xx-test': { text: 'Override' } })
+    expect(overridden.t('text')).toBe('Override')
   })
 })

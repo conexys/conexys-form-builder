@@ -128,6 +128,8 @@ export const messagesEs: MessageDictionary = {
   'field.buttonStyle': 'Estilo de botón',
   'field.controlConfig': 'Configuración del control (JSON)',
   'field.invalidJson': 'JSON no válido',
+  'field.userAttrs': 'Atributos personalizados',
+  'builder.templates': 'Plantillas',
   'builder.edit': 'Editar',
   'builder.preview': 'Vista previa',
   'builder.render': 'Modo render',
@@ -251,6 +253,8 @@ export const messagesEn: MessageDictionary = {
   'field.buttonStyle': 'Button style',
   'field.controlConfig': 'Control config (JSON)',
   'field.invalidJson': 'Invalid JSON',
+  'field.userAttrs': 'Custom attributes',
+  'builder.templates': 'Templates',
   'builder.edit': 'Edit',
   'builder.preview': 'Preview',
   'builder.render': 'Render mode',
@@ -284,9 +288,22 @@ function resolveMessages(locale: string, overrides: I18nOverrides): MessageDicti
   return {
     ...messagesEn,
     ...(defaultMessages[locale] ?? {}),
+    ...(registeredMessages.en ?? {}),
+    ...(registeredMessages[locale] ?? {}),
     ...(overrides.en ?? {}),
     ...(overrides[locale] ?? {}),
   }
+}
+
+/** Mensajes registrados globalmente por plugins u otras extensiones. */
+const registeredMessages: Record<string, MessageDictionary> = {}
+
+/**
+ * Registra mensajes globales para un locale (se mezclan con los diccionarios base
+ * y quedan por debajo de los `messages` de cada instancia). Pensado para plugins.
+ */
+export function registerMessages(locale: string, messages: MessageDictionary): void {
+  registeredMessages[locale] = { ...(registeredMessages[locale] ?? {}), ...messages }
 }
 
 /** Crea una instancia de i18n con locale inicial y overrides opcionales. */

@@ -114,3 +114,39 @@ code {
 .demo__card--editor {
   padding: 0.75rem;
 }
+
+.demo-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.demo-rating__stars {
+  display: inline-flex;
+  gap: 0.1rem;
+}
+
+.demo-rating__star {
+  border: 0;
+  background: transparent;
+  font-size: 1.35rem;
+  line-height: 1;
+  color: #cbd5e1;
+  cursor: pointer;
+  padding: 0.1rem;
+  border-radius: 6px;
+}
+
+.demo-rating__star--active {
+  color: #f59e0b;
+}
+
+.demo-rating__star:focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 2px;
+}
+
+.demo-rating__value {
+  font-size: 0.8rem;
+  color: #5b6470;
+}

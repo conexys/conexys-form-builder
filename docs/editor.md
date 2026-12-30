@@ -1,6 +1,6 @@
 # Editor visual
 
-> **Estado (F4):** `<FormBuilder />` con paleta, lienzo drag & drop, panel de propiedades completo (subtipos, opciones, flags, límites, `controlConfig` y `attrs` de la app), controles registrados con `registerControl`, toolbar con undo/redo, vista previa responsive y modo render. `typeUserAttrs`/`typeUserEvents`, plantillas y plugins llegan en F5.
+> **Estado (F5):** `<FormBuilder />` completo: paleta, drag & drop, panel de propiedades, controles registrados y plugins (`controlPlugin`), `typeUserAttrs`/`typeUserEvents`, plantillas, atajos, RTL y toolbar con undo/redo, vista previa responsive y modo render.
 
 ## Uso básico
 
@@ -71,11 +71,15 @@ Así los campos importados desde el formato de tu app conservan y permiten edita
 
 ### Atajos de teclado
 
-| Atajo                  | Acción   |
-| ---------------------- | -------- |
-| `Ctrl/Cmd + Z`         | Deshacer |
-| `Ctrl/Cmd + Shift + Z` | Rehacer  |
-| `Ctrl + Y`             | Rehacer  |
+| Atajo                  | Acción                               |
+| ---------------------- | ------------------------------------ |
+| `Ctrl/Cmd + Z`         | Deshacer                             |
+| `Ctrl/Cmd + Shift + Z` | Rehacer                              |
+| `Ctrl + Y`             | Rehacer                              |
+| `Ctrl/Cmd + S`         | Guardar (`onSave`, si está definido) |
+| `Ctrl/Cmd + D`         | Duplicar el campo seleccionado       |
+| `Escape`               | Cerrar el panel de propiedades       |
+| `Delete`               | Eliminar el campo seleccionado       |
 
 Los atajos se ignoran mientras se escribe en un input, textarea o select (ahí `Ctrl+Z` actúa sobre el texto) y están desactivados con `readOnly`.
 
@@ -87,19 +91,25 @@ Los atajos se ignoran mientras se escribe en un input, textarea o select (ahí `
 
 ## Opciones (`options`)
 
-| Opción          | Tipo                        | Descripción                                                    |
-| --------------- | --------------------------- | -------------------------------------------------------------- |
-| `locale`        | `string`                    | Idioma del editor (`es` por defecto)                           |
-| `messages`      | `I18nOverrides`             | Sobrescritura de textos                                        |
-| `theme`         | `string`                    | Tema (también se puede pasar como prop `theme`)                |
-| `readOnly`      | `boolean`                   | Desactiva paleta, arrastre, panel, toolbar de edición y atajos |
-| `showToolbar`   | `boolean`                   | Oculta la toolbar (por defecto `true`)                         |
-| `historyLimit`  | `number`                    | Límite de entradas de undo/redo (por defecto 100)              |
-| `actionButtons` | `FormBuilderActionButton[]` | Botones extra en la toolbar                                    |
+| Opción           | Tipo                        | Descripción                                                     |
+| ---------------- | --------------------------- | --------------------------------------------------------------- |
+| `locale`         | `string`                    | Idioma del editor (`es` por defecto)                            |
+| `messages`       | `I18nOverrides`             | Sobrescritura de textos                                         |
+| `theme`          | `string`                    | Tema (también se puede pasar como prop `theme`)                 |
+| `readOnly`       | `boolean`                   | Desactiva paleta, arrastre, panel, toolbar de edición y atajos  |
+| `showToolbar`    | `boolean`                   | Oculta la toolbar (por defecto `true`)                          |
+| `historyLimit`   | `number`                    | Límite de entradas de undo/redo (por defecto 100)               |
+| `actionButtons`  | `FormBuilderActionButton[]` | Botones extra en la toolbar                                     |
+| `typeUserAttrs`  | `TypeUserAttrs`             | Atributos personalizados por tipo con inputs tipados            |
+| `typeUserEvents` | `TypeUserEvents`            | Callbacks por tipo (`onAdd`, `onClone`, `onRemove`, `onChange`) |
+| `templates`      | `FormTemplate[]`            | Plantillas (preset JSON) seleccionables desde la toolbar        |
+| `controlConfig`  | `ControlConfigMap`          | Configuración por tipo para controles personalizados            |
 
 ## Callbacks
 
-`onChange`, `onSave`, `onAddField`, `onRemoveField`, `onMoveField`, `onFieldSelect`, `onOpenFieldEdit`, `onCloseFieldEdit`, `onClear`. Ver [API pública](./api.md#formbuilder).
+`onChange`, `onSave`, `onAddField`, `onRemoveField`, `onMoveField`, `onFieldUpdate`, `onFieldSelect`, `onOpenFieldEdit`, `onCloseFieldEdit`, `onClear`. Ver [API pública](./api.md#formbuilder).
+
+Además, `typeUserEvents` permite reaccionar por tipo de campo (`'*'`, `tipo`, `tipo.subtipo`) con `onAdd`, `onClone`, `onRemove` y `onChange`.
 
 ## API imperativa (`ref`)
 
@@ -125,7 +135,69 @@ Además de lo anterior, el panel edita:
 - **Otros**: `value` (hidden), `buttonStyle` (button) y `controlConfig` como JSON validado (custom).
 - **Controles registrados**: aparecen en la paleta como un botón más; su `defaultField` se aplica al añadirlos. Ver [Controles personalizados](./controles-personalizados.md).
 
-## Pendiente (F5)
+## Extensibilidad (F5)
 
-- `typeUserAttrs` / `typeUserEvents`, plugins de control y plantillas.
-- i18n completa, RTL y revisión final de accesibilidad.
+### `typeUserAttrs`
+
+Define atributos propios por tipo de campo con inputs tipados; se guardan en `attrs` del campo:
+
+```ts
+<FormBuilder
+  options={{
+    typeUserAttrs: {
+      text: {
+        permission: { label: 'Permiso', type: 'number', value: 100, min: 0, max: 999 },
+        level: { label: 'Nivel', type: 'select', options: { a: 'Alto', b: 'Bajo' }, value: 'a' },
+        active: { label: 'Activo', type: 'checkbox', value: true },
+        note: { label: 'Nota', type: 'textarea' },
+      },
+      '*': { shared: { label: 'Compartido', value: 'global' } },
+    },
+  }}
+/>
+```
+
+- La clave `'*'` aplica a todos los tipos; la del tipo concreto se mezcla encima.
+- Tipos: `text` (por defecto), `textarea`, `number` (con `min`/`max`), `checkbox`, `select` (con `options` lista u objeto `valor → etiqueta`, `multiple`).
+- `value` es el valor por defecto al añadir un campo desde la paleta.
+- Los atributos declarados se muestran en la sección **Atributos personalizados** del panel y se ocultan del editor genérico de `attrs` para no duplicarlos.
+
+### `typeUserEvents`
+
+```ts
+<FormBuilder
+  options={{
+    typeUserEvents: {
+      text: { onChange: ({ field, previous }) => console.log(field, previous) },
+      'text.email': { onAdd: ({ field }) => console.log('email añadido', field.id) },
+      '*': { onRemove: ({ field }) => console.log('eliminado', field.id) },
+    },
+  }}
+/>
+```
+
+- Claves: `'*'` (todos), `tipo` y `tipo.subtipo`.
+- Handlers: `onAdd`, `onClone` (recibe `source`), `onRemove`, `onChange` (recibe `previous`).
+- Reciben `{ field, definition, event, previous?, source? }`. Los errores del handler se aíslan y se registran en consola.
+
+### Plantillas (`templates`)
+
+```tsx
+const templates = [
+  { id: 'contacto', label: 'Contacto', definition: parseDefinition(contactoJson) },
+]
+
+<FormBuilder options={{ templates }} />
+```
+
+La toolbar muestra un selector **Plantillas**; al elegir una, su definición reemplaza la actual (limpiando historial y selección) y vuelve a la vista de edición. En la demo hay plantillas **Registro** y **Contacto**.
+
+### RTL y accesibilidad
+
+- `dir="rtl"` en `<FormBuilder />` y `<FormRender />` (se aplica al contenedor; los estilos usan propiedades lógicas en los puntos direccionales).
+- Cada tarjeta del lienzo tiene un botón accesible (`aria-pressed`, nombre “Tipo: Etiqueta”) para seleccionar sin ratón; el asa de arrastre funciona con teclado (dnd-kit).
+- Foco visible en todos los controles y botones; `aria-*` y `role="alert"` en errores; `prefers-reduced-motion`.
+
+### Plugins
+
+`controlPlugin({ name, install, uninstall? })` agrupa `registerControl` y `addMessages` con limpieza. Ver [Plugins de control](./plugins.md) y [i18n](./i18n.md).

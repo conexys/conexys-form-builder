@@ -1,14 +1,14 @@
 # API pública
 
-> **Estado:** `schema` y `core` (F1), `<FormRender />` + `useFormRender` + validación (F2), `<FormBuilder />` (F3) y controles/subtipos completos + `registerControl` (F4) implementados y con tests. `typeUserAttrs`/`typeUserEvents`, plugins, plantillas, RTL y a11y revisada llegan en F5.
+> **Estado:** F1–F5 implementados y con tests: `schema`/`core`, `<FormRender />`, `<FormBuilder />`, controles completos, `registerControl`/`controlPlugin`, `typeUserAttrs`/`typeUserEvents`, plantillas, i18n global, atajos, RTL y accesibilidad. Queda F6 (docs completas + e2e) y F7 (publicación).
 
 ## Paquetes
 
-| Paquete                        | Estado   | Uso                                                                                                    |
-| ------------------------------ | -------- | ------------------------------------------------------------------------------------------------------ |
-| `@conexys/form-builder-schema` | ✅ F1    | Tipos, validación, normalización, migraciones y adaptadores de formato                                 |
-| `@conexys/form-builder-core`   | ✅ F1    | Store, comandos, historial, serialización, valores por defecto, i18n y eventos                         |
-| `@conexys/form-builder`        | ✅ F2–F4 | `<FormRender />`, `useFormRender`, `<FormBuilder />`, controles completos, `registerControl` y estilos |
+| Paquete                        | Estado   | Uso                                                                                                  |
+| ------------------------------ | -------- | ---------------------------------------------------------------------------------------------------- |
+| `@conexys/form-builder-schema` | ✅ F1    | Tipos, validación, normalización, migraciones y adaptadores de formato                               |
+| `@conexys/form-builder-core`   | ✅ F1    | Store, comandos, historial, serialización, valores por defecto, i18n y eventos                       |
+| `@conexys/form-builder`        | ✅ F2–F5 | `<FormRender />`, `<FormBuilder />`, controles completos, registro/plugins, extensibilidad y estilos |
 
 ## `@conexys/form-builder`
 
@@ -71,6 +71,7 @@ Renderer controlado de una definición. Incluye label real, `name`, `required`, 
 | `disabled`         | `boolean`                                | Deshabilita todos los controles                               |
 | `readOnly`         | `boolean`                                | Solo lectura: no emite cambios desde la UI                    |
 | `controlConfig`    | `ControlConfigMap`                       | Configuración por tipo para controles personalizados          |
+| `dir`              | `'ltr' \| 'rtl'`                         | Dirección del texto (heredada a los controles)                |
 | `submitLabel`      | `string`                                 | Si se indica, añade un botón de envío al final                |
 | `nativeValidation` | `boolean`                                | Usa la validación nativa del navegador (`noValidate = false`) |
 | `className`        | `string`                                 | Clase extra para el `<form>`                                  |
@@ -86,7 +87,7 @@ Renderer controlado de una definición. Incluye label real, `name`, `required`, 
 - **Envío**: si hay errores (propios o externos) no se llama a `onSubmit`; se llama a `onInvalid`. Con `nativeValidation` desactivado (por defecto), el formulario usa `noValidate` para mostrar los mensajes propios.
 - **Accesibilidad**: `label`/`legend` reales, `htmlFor`/`id`, `aria-required`, `aria-invalid`, `aria-describedby`, foco visible y `prefers-reduced-motion`.
 - **Ficheros**: el input `type="file"` mantiene los `File` reales; `values` guarda los nombres. Para subir los archivos usa `new FormData(event.currentTarget)`.
-- **`custom`**: en F2 se muestra un marcador (`custom: <component>`); su render completo llega en F4.
+- **`custom`**: usa el componente registrado con `registerControl`/`controlPlugin`; si no está registrado muestra un marcador.
 
 ### `useFormRender`
 
@@ -326,19 +327,23 @@ Editor visual de formularios. Controlado si se pasa `value`; no controlado si so
 | `onAddField`                           | `(field, index) => void`       | Campo añadido                                                                       |
 | `onRemoveField`                        | `(field) => void`              | Campo eliminado                                                                     |
 | `onMoveField`                          | `(field, from, to) => void`    | Campo reordenado                                                                    |
+| `onFieldUpdate`                        | `(field, previous) => void`    | Campo actualizado (cada parche)                                                     |
 | `onFieldSelect`                        | `(id: string \| null) => void` | Selección de campo                                                                  |
 | `onOpenFieldEdit` / `onCloseFieldEdit` | `(id) => void`                 | Apertura/cierre del panel de propiedades                                            |
 | `onClear`                              | `() => void`                   | Se vació el formulario                                                              |
 | `options`                              | `FormBuilderOptions`           | Opciones del editor (ver abajo)                                                     |
 | `theme`                                | `string`                       | Clase de tema (`cfb-theme-<nombre>`)                                                |
 | `className`, `id`, `ariaLabel`         | `string`                       | Clase extra, id de raíz y etiqueta accesible de la región                           |
+| `dir`                                  | `'ltr' \| 'rtl'`               | Dirección del texto                                                                 |
 | `ref`                                  | `FormBuilderRef`               | API imperativa                                                                      |
 
 `FormBuilderRef`: `getData()`, `setData(definition)`, `clear()`, `showData()` (JSON legible), `toggleFieldEdit(id)`, `closeAllFieldEdit()`, `undo()`, `redo()`, `validate()`.
 
-`FormBuilderOptions` (F3–F4): `locale`, `messages`, `theme`, `readOnly`, `showToolbar`, `historyLimit`, `actionButtons` (`{ id, label, className?, disabled?, onClick(definition) }[]`), `controlConfig`. Las opciones previstas en el diseño (`controls`, `controlOrder`, `typeUserAttrs`, `typeUserEvents`, `templates`, `inputSets`, `preview`, `scrollToFieldOnAdd`) se incorporan en F5.
+`FormBuilderOptions` (F3–F5): `locale`, `messages`, `theme`, `readOnly`, `showToolbar`, `historyLimit`, `actionButtons`, `controlConfig`, `typeUserAttrs`, `typeUserEvents`, `templates`.
 
-**Interacción**: paleta con clic y drag & drop (`dnd-kit`), reordenación con asa (puntero y teclado), duplicar/eliminar, atajos `Ctrl/Cmd+Z`, `Ctrl/Cmd+Shift+Z`, `Ctrl+Y`, panel de propiedades básico + editor de `attrs`, vista previa con anchos Escritorio/Tablet/Móvil y modo render.
+**Interacción**: paleta con clic y drag & drop (`dnd-kit`), reordenación con asa (puntero y teclado), duplicar/eliminar, panel de propiedades completo, editor de `attrs`, vista previa con anchos Escritorio/Tablet/Móvil y modo render.
+
+**Atajos**: `Ctrl/Cmd+Z` deshacer, `Ctrl/Cmd+Shift+Z` / `Ctrl+Y` rehacer, `Ctrl/Cmd+S` guardar (`onSave`), `Ctrl/Cmd+D` duplicar seleccionado, `Escape` cerrar panel, `Delete` eliminar seleccionado (ignorados al escribir en inputs y con `readOnly`).
 
 ### Utilidades del editor
 
@@ -381,3 +386,12 @@ registerControl({
 - `config` = `controlConfig[type]` de las props/opciones del formulario + `field.controlConfig`.
 - Si el control no está registrado, `custom` muestra el marcador `Personalizado: <type>`.
 - Guía: [Controles personalizados](./controles-personalizados.md).
+
+### Extensibilidad (F5)
+
+- **`typeUserAttrs`**: atributos propios por tipo (`'*'` global) con inputs `text`, `textarea`, `number`, `checkbox` y `select` (lista u objeto de opciones, `multiple`). Valores por defecto vía `value`; se guardan en `attrs` y se editan en la sección **Atributos personalizados**. Tipos: `TypeUserAttrs`, `UserAttrDefinition`, `UserAttrOption`. Ver [Editor visual](./editor.md#extensibilidad-f5).
+- **`typeUserEvents`**: handlers `onAdd`, `onClone`, `onRemove` y `onChange` por clave `'*'`, `tipo` o `tipo.subtipo`, con contexto `{ field, definition, event, previous?, source? }`. Tipos: `TypeUserEvents`, `UserEventHandlers`, `UserEventContext`.
+- **`templates`**: `FormTemplate[]` (`{ id, label, description?, definition }`) seleccionables desde la toolbar (reemplaza la definición y limpia historial).
+- **`controlPlugin(plugin)`**: instala `{ name, install(api), uninstall? }` con `api = { registerControl, unregisterControl, addMessages }` y devuelve `dispose()`. Ver [Plugins de control](./plugins.md).
+- **i18n global**: `registerMessages(locale, messages)` en `core`/`react` (mezclado bajo los `messages` de instancia). Ver [i18n](./i18n.md).
+- **RTL**: prop `dir="rtl"` en ambos componentes; estilos con propiedades lógicas.

@@ -2,7 +2,7 @@
 
 Editor visual de formularios con drag & drop y renderer para React. TypeScript estricto, sin jQuery, con definición JSON validada, eventos, plugins, i18n y temas.
 
-> **Estado:** F4 completada — `schema` y `core` (F1), `<FormRender />` (F2), `<FormBuilder />` (F3) y controles/subtipos completos con `registerControl` (F4). Ver [estado por fases](./docs/README.md#estado-de-la-documentación) y [documentación](./docs/README.md).
+> **Estado:** F5 completada — `schema`/`core` (F1), `<FormRender />` (F2), `<FormBuilder />` (F3), controles y `registerControl` (F4), y extensibilidad completa: `typeUserAttrs`, `typeUserEvents`, `controlPlugin`, i18n global, plantillas, atajos, RTL y accesibilidad (F5). Ver [estado por fases](./docs/README.md#estado-de-la-documentación) y [documentación](./docs/README.md).
 
 ## Paquetes
 

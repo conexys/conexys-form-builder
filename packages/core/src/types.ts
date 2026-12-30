@@ -47,6 +47,8 @@ export interface FormStore {
   reorderFields(ids: readonly string[]): void
   setFields(fields: readonly FormField[]): void
   clearFields(): void
+  /** Reemplaza la definición, limpia historial y selección (sin pasar por onChange de historial). */
+  reset(definition?: unknown): void
   selectField(id: string | null): void
   undo(): boolean
   redo(): boolean

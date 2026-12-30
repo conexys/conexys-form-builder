@@ -191,6 +191,28 @@ describe('createFormStore', () => {
     expect(events).toHaveLength(2)
   })
 
+  it('reset reemplaza la definición y limpia historial y selección', () => {
+    const store = createFormStore([textField('a')])
+    store.selectField('a')
+    store.addField(textField('b'))
+    const events: FormBuilderEvent[] = []
+    store.subscribe((_, event) => {
+      if (event) events.push(event)
+    })
+
+    store.reset([textField('c')])
+    expect(store.getState()).toMatchObject({
+      selectedId: null,
+      canUndo: false,
+      canRedo: false,
+    })
+    expect(store.getState().definition.fields.map((field) => field.id)).toEqual(['c'])
+    expect(events).toEqual([{ type: 'form:change', definition: store.getState().definition }])
+
+    store.reset()
+    expect(store.getState().definition.fields).toEqual([])
+  })
+
   it('selectField notifica y valida el id', () => {
     const store = createFormStore([textField('a')])
     const listener = vi.fn()

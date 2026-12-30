@@ -184,6 +184,17 @@ export function createFormStore(initial?: unknown, options: FormStoreOptions = {
       commit(next, [{ type: 'form:clear' }])
     },
 
+    reset(definition) {
+      const next: FormDefinition =
+        definition === undefined ? { version: 1, fields: [] } : parseDefinition(definition)
+      present = next
+      past.length = 0
+      future = []
+      selectedId = null
+      lastMergeKey = null
+      emit({ type: 'form:change', definition: present })
+    },
+
     selectField(id) {
       if (id !== null && !findField(present, id)) {
         throw new FormStoreError('FIELD_NOT_FOUND', `No existe ningún campo con id "${id}".`)

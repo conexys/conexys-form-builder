@@ -79,3 +79,38 @@ code {
   border-radius: 4px;
   font-size: 0.9em;
 }
+
+.demo--wide {
+  max-width: 1180px;
+}
+
+.demo__tabs {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  margin-bottom: 1rem;
+  background: #eef1f5;
+  border-radius: 10px;
+}
+
+.demo__tab {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #475467;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+}
+
+.demo__tab--active {
+  color: #0f766e;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 10%);
+}
+
+.demo__card--editor {
+  padding: 0.75rem;
+}

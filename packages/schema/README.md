@@ -14,6 +14,7 @@ import {
   parseDefinition,
   safeParseDefinition,
   fromComponentForm,
+  toComponentForm,
   DefinitionError,
 } from '@conexys/form-builder-schema'
 
@@ -25,6 +26,7 @@ if (!result.success) {
 }
 
 const migrated = fromComponentForm(legacyJson)
+const legacyAgain = toComponentForm(definition)
 ```
 
 ## Documentación

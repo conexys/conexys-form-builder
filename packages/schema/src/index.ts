@@ -55,3 +55,4 @@ export {
   type TextField,
   type TextareaField,
 } from './schema'
+export { toComponentForm, type ComponentFormField } from './to-component'

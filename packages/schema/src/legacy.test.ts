@@ -1,6 +1,12 @@
+import { readFileSync } from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
 
-import { fromComponentForm, isComponentForm, parseDefinition } from './index'
+import { fromComponentForm, isComponentForm, parseDefinition, toComponentForm } from './index'
+
+function readExample(name: string): unknown {
+  return JSON.parse(readFileSync(new URL(`../../../examples/${name}`, import.meta.url), 'utf8')) as unknown
+}
 
 const registrationForm = [
   {
@@ -240,6 +246,78 @@ describe('adaptador de formato de componentes', () => {
       values: [
         { label: 'a', value: 'a' },
         { label: 'b', value: 'b' },
+      ],
+    })
+  })
+
+  it('exporta de vuelta al formato de componentes conservando lo específico de la app', () => {
+    const exported = toComponentForm(parseDefinition(registrationForm))
+
+    expect(exported).toHaveLength(8)
+    expect(exported[0]).toMatchObject({
+      component: 'inputtext',
+      name: 'email',
+      type: 'text',
+      label: 'login.email',
+      required: true,
+      minlength: 5,
+      validatetype: 'email',
+      check: 'email',
+      permission: 100,
+      style: 'login',
+      autocomplete: 'off',
+    })
+    expect(exported[2]).toMatchObject({
+      component: 'inputpassword',
+      name: 'password',
+      type: 'passwordnorm',
+      label: 'login.password',
+      className: 'form-check-input',
+      showPasswordToggle: true,
+      minlength: 5,
+      required: true,
+    })
+    expect(exported[2]?.validatetype).toBeUndefined()
+    expect(exported[6]).toMatchObject({
+      component: 'select',
+      name: 'user_type',
+      type: 'text',
+      items: [
+        { item: 'si', textitem: 'SI' },
+        { item: 'no', textitem: 'NO' },
+      ],
+      url: 'rollist',
+      itemKey: 'id',
+      textitemKey: 'user_type',
+      permission: 2,
+    })
+  })
+
+  it('exporta la definición mejorada con items y metadatos', () => {
+    const exported = toComponentForm(parseDefinition(readExample('registro.json')))
+
+    expect(exported[0]).toMatchObject({
+      component: 'inputtext',
+      name: 'email',
+      type: 'text',
+      label: 'login.email',
+      validatetype: 'email',
+      minlength: 5,
+      maxlength: 254,
+      permission: 100,
+      check: 'email',
+    })
+    expect(exported[2]).toMatchObject({
+      component: 'inputpassword',
+      type: 'passwordnorm',
+      autocomplete: 'new-password',
+      showPasswordToggle: true,
+    })
+    expect(exported[6]).toMatchObject({
+      component: 'select',
+      items: [
+        { item: 'si', textitem: 'Sí' },
+        { item: 'no', textitem: 'No' },
       ],
     })
   })

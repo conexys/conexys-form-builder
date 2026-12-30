@@ -210,6 +210,9 @@ function mapComponentField(
     }
     attrs[key] = value
   }
+  if (typeof raw.type === 'string' && attrs.legacyType === undefined) {
+    attrs.legacyType = raw.type
+  }
   if (component === 'inputckeditor' && attrs.editor === undefined) {
     attrs.editor = 'ckeditor'
   }

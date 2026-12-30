@@ -1,0 +1,29 @@
+:root {
+  color-scheme: light;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f6f7f9;
+  color: #1b1f24;
+}
+
+.demo {
+  max-width: 720px;
+  margin: 4rem auto;
+  padding: 2rem;
+  background: #fff;
+  border: 1px solid #e3e6ea;
+  border-radius: 12px;
+}
+
+.demo-meta {
+  color: #5b6470;
+  font-size: 0.875rem;
+}

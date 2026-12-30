@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "types": ["vite/client"],
+    "paths": {
+      "@conexys/form-builder-schema": ["../../packages/schema/src/index.ts"],
+      "@conexys/form-builder-core": ["../../packages/core/src/index.ts"],
+      "@conexys/form-builder": ["../../packages/react/src/index.ts"]
+    }
+  },
+  "include": ["src", "vite.config.ts"]
+}

@@ -2,7 +2,7 @@
 
 Editor visual de formularios con drag & drop y renderer para React. TypeScript estricto, sin jQuery, con definición JSON validada, eventos, plugins, i18n y temas.
 
-> **Estado:** F0 completada — esqueleto del monorepo, tooling y documentación base. La API de componentes se implementa en las fases F2 (render) y F3 (editor). Ver [estado por fases](./docs/README.md#estado-de-la-documentación) y [documentación](./docs/README.md).
+> **Estado:** F1 completada — `schema` (tipos, Zod, migraciones y adaptador de formato de componentes) y `core` (store, comandos, historial, serialización, i18n y eventos) implementados con tests. Los componentes React llegan en F2 (render) y F3 (editor). Ver [estado por fases](./docs/README.md#estado-de-la-documentación) y [documentación](./docs/README.md).
 
 ## Paquetes
 

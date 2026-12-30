@@ -7,6 +7,7 @@
 Para quien construye y mantiene formularios con el paquete.
 
 - [Primeros pasos](./getting-started.md)
+- [Migrar formularios existentes](./migrar-formularios-existentes.md)
 - Controles y subtipos — _F2/F4_
 - Personalización: atributos y eventos de campo — _F5_
 - Plugins de control — _F5_
@@ -24,13 +25,13 @@ Para quien integra el paquete en una aplicación o contribuye al código.
 
 ## Estado de la documentación
 
-| Fase | Documento                                      | Estado    |
-| ---- | ---------------------------------------------- | --------- |
-| F0   | Índice, arquitectura, API (diseño), ADR-001    | ✅        |
-| F1   | Modelo JSON, store y comandos                  | Pendiente |
-| F2   | `<FormRender>`, controles base, temas          | Pendiente |
-| F3   | `<FormBuilder>`, atajos y edición              | Pendiente |
-| F4   | Controles y subtipos completos                 | Pendiente |
-| F5   | Extensibilidad (attrs, eventos, plugins, i18n) | Pendiente |
-| F6   | Recetas y demo publicable                      | Pendiente |
-| F7   | Publicación y CI                               | Pendiente |
+| Fase | Documento                                                    | Estado    |
+| ---- | ------------------------------------------------------------ | --------- |
+| F0   | Índice, arquitectura, API (diseño), ADR-001                  | ✅        |
+| F1   | Modelo JSON, adaptador de componentes, store, comandos, i18n | ✅        |
+| F2   | `<FormRender>`, controles base, temas                        | Pendiente |
+| F3   | `<FormBuilder>`, atajos y edición                            | Pendiente |
+| F4   | Controles y subtipos completos                               | Pendiente |
+| F5   | Extensibilidad (attrs, eventos, plugins, i18n)               | Pendiente |
+| F6   | Recetas y demo publicable                                    | Pendiente |
+| F7   | Publicación y CI                                             | Pendiente |

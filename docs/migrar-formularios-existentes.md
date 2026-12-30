@@ -45,12 +45,21 @@ Resultado mejorado: [`examples/registro.json`](../examples/registro.json) (defin
 | Sin `pattern` en username                      | `pattern: "^[A-Za-z0-9._-]+$"`                                   | Validación coherente con `check: "username"`         |
 | `biography` con `inputckeditor`                | `textarea` + `attrs.editor: "ckeditor"`                          | El editor enriquecido será un plugin (F4/F5)         |
 
-### Decisiones que te propongo revisar
+### Decisiones acordadas
 
-1. **`user_type` tiene `items` estáticos y a la vez `url: "rollist"`.** En el ejemplo se conservan ambos: los `items` como `values` y `url`/`itemKey`/`textitemKey` en `attrs`. Si el desplegable es dinámico, lo ideal es que el renderer cargue las opciones desde `url` y use `items` como respaldo. Dime qué prefiere tu backend.
-2. **`permission`, `check`, `style`** no son parte del modelo del form builder: quedan en `attrs` para que tu app los siga leyendo. Si quieres que el editor los muestre, se pueden declarar con `typeUserAttrs` (F5).
+1. **`user_type`**: Braulio confirmó que **basta con los `items` estáticos**. En el ejemplo canónico se conservan los `items` como `values`; `url`, `itemKey` y `textitemKey` siguen en `attrs` para que la app los siga leyendo si los necesita.
+2. **`permission`, `check`, `style`** no son parte del modelo del form builder: quedan en `attrs` para que tu app los siga leyendo. En F3/F5 el panel de propiedades permitirá editarlos desde el editor.
 3. **`labelKey`**: con el diccionario `messages` de la app se traduce; sin él, se muestra el texto de `label`.
 
 ## Exportar de vuelta
 
-De momento el paquete exporta siempre la definición canónica (`{ version, fields }`). Si tu backend necesita seguir guardando el formato `component`, dímelo y añadimos un `toComponentForm()` (la información necesaria ya está en `attrs`).
+El backend puede seguir recibiendo el formato de componentes:
+
+```ts
+import { serializeComponentForm, toComponentForm } from '@conexys/form-builder'
+
+const array = toComponentForm(definition) // array de campos en formato de app
+const json = serializeComponentForm(definition, { pretty: true }) // JSON en texto
+```
+
+`toComponentForm` devuelve `component`, `name`, `label`, `type`, `required`, `className`, `minlength`/`maxlength`, `validatetype`, `autocomplete`, `items: [{ item, textitem }]` y reexpande los `attrs` de la app (`permission`, `check`, `style`, `url`, `itemKey`, `textitemKey`, `showPasswordToggle`, `editor`, `legacyType`…) en el nivel superior. La correspondencia es la inversa de la tabla anterior; si un campo se creó dentro de nuestro editor sin `attrs.component`, se infiere el componente a partir del `type`/`subtype`.

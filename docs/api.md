@@ -1,14 +1,125 @@
 # API pública
 
-> **Estado:** `schema` y `core` implementados en F1 (con tests). Los componentes React (`<FormBuilder>`, `<FormRender>`) se implementan en F2–F3; su diseño está aprobado en el ADR-001 y se marca como _previsto_.
+> **Estado:** `schema` y `core` (F1) y `<FormRender />` + `useFormRender` + validación (F2) implementados y con tests. `<FormBuilder />` y el resto de la extensibilidad llegan en F3–F5.
 
 ## Paquetes
 
-| Paquete                        | Estado   | Uso                                                                                 |
-| ------------------------------ | -------- | ----------------------------------------------------------------------------------- |
-| `@conexys/form-builder-schema` | ✅ F1    | Tipos, validación, normalización, migraciones y adaptador de formato de componentes |
-| `@conexys/form-builder-core`   | ✅ F1    | Store, comandos, historial, serialización, valores por defecto, i18n y eventos      |
-| `@conexys/form-builder`        | ⏳ F2–F5 | Componentes React, hooks y estilos                                                  |
+| Paquete                        | Estado         | Uso                                                                                       |
+| ------------------------------ | -------------- | ----------------------------------------------------------------------------------------- |
+| `@conexys/form-builder-schema` | ✅ F1          | Tipos, validación, normalización, migraciones y adaptadores de formato                    |
+| `@conexys/form-builder-core`   | ✅ F1          | Store, comandos, historial, serialización, valores por defecto, i18n y eventos            |
+| `@conexys/form-builder`        | ✅ F2 (render) | `<FormRender />`, `useFormRender`, validación, estilos y reexportación de `schema`+`core` |
+
+## `@conexys/form-builder`
+
+```ts
+import {
+  FormRender,
+  useFormRender,
+  validateField,
+  validateValues,
+  parseDefinition,
+  createFormStore,
+  serializeDefinition,
+  serializeComponentForm,
+  getFormData,
+  createI18n,
+  toComponentForm,
+  fromComponentForm,
+} from '@conexys/form-builder'
+import '@conexys/form-builder/styles.css'
+```
+
+### `<FormRender />`
+
+Renderer controlado de una definición. Incluye label real, `name`, `required`, `aria-*`, ayuda y errores accesibles.
+
+```tsx
+<FormRender
+  definition={definition}
+  values={values}
+  onChange={(next, fieldName) => setValues(next)}
+  onFieldChange={(name, value, field) => void}
+  onSubmit={(values, event) => void}
+  onInvalid={(errors) => void}
+  errors={serverErrors}
+  locale="es"
+  theme="conexys"
+  layout="vertical"
+  submitLabel="Enviar"
+  ref={formRef}
+/>
+```
+
+| Prop               | Tipo                                     | Descripción                                                   |
+| ------------------ | ---------------------------------------- | ------------------------------------------------------------- |
+| `definition`       | `FormDefinition`                         | Definición a pintar (se valida/normaliza al renderizar)       |
+| `values`           | `FormValues`                             | Valores controlados                                           |
+| `defaultValues`    | `FormValues`                             | Valores iniciales si no se pasa `values`                      |
+| `errors`           | `Record<string, string>`                 | Errores externos por campo (bloquean el envío)                |
+| `onChange`         | `(values, fieldName) => void`            | Cambio en cualquier campo                                     |
+| `onFieldChange`    | `(name, value, field) => void`           | Cambio de un campo concreto                                   |
+| `onSubmit`         | `(values, event) => void`                | Envío con el formulario válido                                |
+| `onInvalid`        | `(errors) => void`                       | Envío con errores de validación                               |
+| `locale`           | `'es' \| 'en' \| string`                 | Idioma (`es` por defecto)                                     |
+| `messages`         | `I18nOverrides`                          | Sobrescritura de mensajes por locale                          |
+| `theme`            | `string`                                 | Añade `cfb-theme-<theme>` al contenedor                       |
+| `layout`           | `'vertical' \| 'horizontal' \| 'inline'` | Disposición                                                   |
+| `disabled`         | `boolean`                                | Deshabilita todos los controles                               |
+| `readOnly`         | `boolean`                                | Solo lectura: no emite cambios desde la UI                    |
+| `submitLabel`      | `string`                                 | Si se indica, añade un botón de envío al final                |
+| `nativeValidation` | `boolean`                                | Usa la validación nativa del navegador (`noValidate = false`) |
+| `className`        | `string`                                 | Clase extra para el `<form>`                                  |
+| `id`               | `string`                                 | Id del formulario; prefija los ids de los controles           |
+| `ariaLabel`        | `string`                                 | `aria-label` del formulario                                   |
+
+**Ref (`FormRenderRef`)**: `validate()` → errores; `getValues()` → valores actuales; `reset(values?)` → restablece valores y errores.
+
+**Comportamiento**
+
+- **Controlado o no controlado**: con `values` no guarda estado propio; sin `values` parte de `defaultValues` mezclados con `getFormData(definition)` y se adapta si cambia la definición.
+- **Validación**: `required`, `minLength`, `maxLength`, `pattern`, `subtype: email/url`, `min`/`max` (number, range, date), `requireValidOption` y validez de grupos. Se valida al enviar; cada campo se valida también al perder el foco y el error se limpia al escribir. Los errores se muestran con `role="alert"` y `aria-describedby`.
+- **Envío**: si hay errores (propios o externos) no se llama a `onSubmit`; se llama a `onInvalid`. Con `nativeValidation` desactivado (por defecto), el formulario usa `noValidate` para mostrar los mensajes propios.
+- **Accesibilidad**: `label`/`legend` reales, `htmlFor`/`id`, `aria-required`, `aria-invalid`, `aria-describedby`, foco visible y `prefers-reduced-motion`.
+- **Ficheros**: el input `type="file"` mantiene los `File` reales; `values` guarda los nombres. Para subir los archivos usa `new FormData(event.currentTarget)`.
+- **`custom`**: en F2 se muestra un marcador (`custom: <component>`); su render completo llega en F4.
+
+### `useFormRender`
+
+Hook con la lógica anterior, para renderers propios.
+
+```ts
+const form = useFormRender({
+  definition,
+  defaultValues,
+  locale: 'es',
+  messages,
+  onChange,
+  onFieldChange,
+  onSubmit,
+  onInvalid,
+})
+
+form.values
+form.errors
+form.setValue('email', 'ana@example.com')
+form.validateField('email')
+form.validate()
+form.handleSubmit(event)
+form.reset()
+form.clearErrors()
+```
+
+### Validación
+
+```ts
+import { validateField, validateValues, type FormErrorMap } from '@conexys/form-builder'
+
+validateField(field, value, i18n) // string | undefined
+validateValues(definition, values, i18n) // FormErrorMap
+```
+
+Mensajes por defecto (claves i18n): `validation.required`, `validation.minLength`, `validation.maxLength`, `validation.pattern`, `validation.email`, `validation.url`, `validation.number`, `validation.option`, `validation.min`, `validation.max`.
 
 ## `@conexys/form-builder-schema`
 
@@ -21,6 +132,8 @@ import {
   migrateDefinition,
   isComponentForm,
   fromComponentForm,
+  toComponentForm,
+  serializeComponentForm,
   DEFINITION_VERSION,
 } from '@conexys/form-builder-schema'
 ```
@@ -43,16 +156,6 @@ Normaliza y valida. Devuelve una `FormDefinition` con:
 
 Lanza `DefinitionError` con `issues: { path, message, code }[]` y rutas legibles (`fields[2].values[0].label`).
 
-```ts
-try {
-  parseDefinition(json)
-} catch (error) {
-  if (error instanceof DefinitionError) {
-    for (const issue of error.issues) console.error(issue.path, issue.message)
-  }
-}
-```
-
 ### `safeParseDefinition(input)`
 
 Igual que `parseDefinition`, pero devuelve `{ success: true, data }` o `{ success: false, error }`.
@@ -69,10 +172,11 @@ Aplica migraciones de versión hasta la actual. v0 → v1 (sella versión). Una 
 
 ```ts
 isComponentForm(input) // detecta el formato de app (array con component)
-fromComponentForm(input, { messages? }) // convierte y valida
+fromComponentForm(input, { messages? }) // formato de app → definición canónica
+toComponentForm(definition) // definición canónica → formato de app
 ```
 
-El adaptador preserva la información específica de la app en `attrs` (`permission`, `check`, `style`, `url`, `itemKey`, `textitemKey`, `showPasswordToggle`, …) y mapea:
+`fromComponentForm` preserva la información específica de la app en `attrs` (`permission`, `check`, `style`, `url`, `itemKey`, `textitemKey`, `showPasswordToggle`, `legacyType`, …) y mapea:
 
 | Componente de origen                     | Modelo canónico                                  |
 | ---------------------------------------- | ------------------------------------------------ |
@@ -83,7 +187,7 @@ El adaptador preserva la información específica de la app en `attrs` (`permiss
 | `select` + `items: [{ item, textitem }]` | `type: 'select', values: [{ value, label }]`     |
 | componente desconocido                   | `type: 'custom', controlConfig: { component }`   |
 
-Si un `label` es una clave (`login.email`) se guarda también como `labelKey`; con `messages` se traduce el `label`.
+`toComponentForm` hace el camino inverso: devuelve `component`, `name`, `label`, `items: [{ item, textitem }]` y reexpande `attrs` en el nivel superior. En `core` existe además `serializeComponentForm(definition, { pretty? })` para obtener el JSON en texto.
 
 ### Tipos
 
@@ -96,7 +200,7 @@ Campos comunes: `id`, `name`, `label?`, `labelKey?`, `description?`, `placeholde
 ### Store
 
 ```ts
-import { createFormStore } from '@conexys/form-builder-core'
+import { createFormStore } from '@conexys/form-builder'
 
 const store = createFormStore(initialDefinition, { historyLimit: 100 })
 const unsubscribe = store.subscribe((state, event) => {
@@ -146,13 +250,14 @@ Mismas operaciones sin estado ni historial: reciben y devuelven `FormDefinition`
 ### Serialización y valores por defecto
 
 ```ts
-import { serializeDefinition, getFormData } from '@conexys/form-builder-core'
+import { serializeDefinition, serializeComponentForm, getFormData } from '@conexys/form-builder-core'
 
 const json = serializeDefinition(definition, { pretty: true })
+const legacyJson = serializeComponentForm(definition, { pretty: true })
 const data = getFormData(definition)
 ```
 
-`serializeDefinition` valida y normaliza antes de serializar. `getFormData` devuelve un objeto indexado por `name`:
+`serializeDefinition` valida y normaliza antes de serializar. `serializeComponentForm` emite el formato de componentes de app. `getFormData` devuelve un objeto indexado por `name`:
 
 - texto, textarea, date, hidden, autocomplete: `value ?? ''`
 - number: `value ?? ''`
@@ -192,9 +297,7 @@ Diccionarios base `es`/`en` con las mismas claves (`messagesEs`, `messagesEn`, `
 
 Cada mutación emite su evento específico y termina con `form:change`. `undo`/`redo` emiten `form:change`. Bus independiente: `createEventBus<Event>()` con `on/emit/clear/size`.
 
-## `@conexys/form-builder` (previsto, F2–F5)
-
-### `<FormBuilder />`
+## `<FormBuilder />` (previsto, F3–F5)
 
 Editor visual. Controlado si se pasa `value`; no controlado si solo se pasa `defaultValue`.
 
@@ -230,40 +333,6 @@ Editor visual. Controlado si se pasa `value`; no controlado si solo se pasa `def
 
 `FormBuilderOptions` (v0.1): `locale`, `messages`, `controls`, `controlOrder`, `disabledControls`, `typeUserAttrs`, `typeUserEvents`, `templates`, `inputSets`, `actionButtons`, `showToolbar`, `readOnly`, `preview`, `historyLimit`, `scrollToFieldOnAdd`.
 
-### `<FormRender />`
-
-Renderer controlado de una definición.
-
-```tsx
-<FormRender
-  definition={definition}
-  values={values}
-  onChange={(values, fieldName) => void}
-  onSubmit={(values, event) => void}
-  errors={errors}
-  locale="es"
-  theme="conexys"
-  layout="vertical"
-  disabled
-/>
-```
-
-| Prop            | Tipo                           | Descripción                              |
-| --------------- | ------------------------------ | ---------------------------------------- |
-| `definition`    | `FormDefinition`               | Definición a pintar                      |
-| `values`        | `FormValues`                   | Valores controlados                      |
-| `defaultValues` | `FormValues`                   | Valores iniciales si no se pasa `values` |
-| `onChange`      | `(values, fieldName) => void`  | Cambio en cualquier campo                |
-| `onFieldChange` | `(name, value, field) => void` | Cambio de un campo concreto              |
-| `onSubmit`      | `(values, event) => void`      | Envío válido                             |
-| `errors`        | `Record<string, string>`       | Errores externos por campo               |
-| `locale`        | `'es'                          | 'en'                                     | string`   | Idioma                       |
-| `theme`         | `string`                       | Clase de tema                            |
-| `layout`        | `'vertical'                    | 'horizontal'                             | 'inline'` | Disposición de label/control |
-| `disabled`      | `boolean`                      | Deshabilita todo el formulario           |
-| `readOnly`      | `boolean`                      | Solo lectura                             |
-
-### Hooks (previsto)
+### `useFormBuilder` (previsto)
 
 - `useFormBuilder(options)` → `{ definition, actions, canUndo, canRedo, selectedId }`.
-- `useFormRender(definition, initialValues)` → `{ values, errors, setValue, validate, handleSubmit }`.

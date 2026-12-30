@@ -2,40 +2,65 @@
 
 `@conexys/form-builder` permite **construir formularios visualmente** y **renderizarlos** en cualquier aplicación React a partir de un JSON.
 
-> **Estado actual (F0):** el paquete todavía no expone los componentes. Esta guía describe el uso previsto; se completará y verificará en F2 (render) y F3 (editor).
+> **Estado (F2):** `<FormRender />`, `useFormRender` y la validación ya están disponibles. El editor `<FormBuilder />` llega en F3.
 
-## Instalación prevista
+## Instalación
 
 ```bash
 pnpm add @conexys/form-builder react react-dom
 ```
 
-## Uso previsto
+## Renderizar un formulario
 
 ```tsx
 import { useState } from 'react'
-import { FormBuilder, FormRender } from '@conexys/form-builder'
+import { FormRender, parseDefinition, type FormDefinition } from '@conexys/form-builder'
 import '@conexys/form-builder/styles.css'
 
-import type { FormDefinition } from '@conexys/form-builder'
+const initial: FormDefinition = {
+  version: 1,
+  fields: [
+    { id: 'nombre', type: 'text', name: 'nombre', label: 'Nombre', required: true },
+    {
+      id: 'email',
+      type: 'text',
+      subtype: 'email',
+      name: 'email',
+      label: 'Email',
+      required: true,
+      autocomplete: 'email',
+    },
+    {
+      id: 'acepto',
+      type: 'checkbox',
+      name: 'acepto',
+      label: 'Acepto los términos',
+      required: true,
+    },
+  ],
+}
 
 export function MiFormulario() {
-  const [definition, setDefinition] = useState<FormDefinition>({
-    version: 1,
-    fields: [
-      { id: 'nombre', type: 'text', name: 'nombre', label: 'Nombre', required: true },
-      { id: 'email', type: 'text', subtype: 'email', name: 'email', label: 'Email', required: true },
-    ],
-  })
+  const [definition] = useState(() => parseDefinition(initial))
+  const [enviado, setEnviado] = useState<unknown>(null)
 
   return (
     <>
-      <FormBuilder value={definition} onChange={setDefinition} />
-      <FormRender definition={definition} onSubmit={(values) => console.log(values)} />
+      <FormRender
+        definition={definition}
+        theme="conexys"
+        submitLabel="Enviar"
+        onSubmit={(values) => setEnviado(values)}
+      />
+      {enviado ? <pre>{JSON.stringify(enviado, null, 2)}</pre> : null}
     </>
   )
 }
 ```
+
+- Al enviar con errores, se muestran mensajes accesibles y se bloquea el envío.
+- `values` + `onChange` permiten el modo controlado; `defaultValues` es el modo no controlado.
+- Para usar un título o control propio del formulario, añade campos `header`, `paragraph` o `button`.
 
 ## Qué guardar en el backend
 
@@ -48,8 +73,9 @@ La definición se serializa como un **JSON versionado**:
     {
       "id": "campo-1",
       "type": "text",
-      "name": "nombre",
-      "label": "Nombre",
+      "subtype": "email",
+      "name": "email",
+      "label": "Email",
       "required": true
     }
   ]
@@ -58,8 +84,12 @@ La definición se serializa como un **JSON versionado**:
 
 Ese objeto es exactamente lo que se envía y se recupera del backend. `parseDefinition` acepta también un array plano de campos por comodidad.
 
+Si tu backend usa el formato de componentes (`component`, `items`, `permission`, …), consulta [Migrar formularios existentes](./migrar-formularios-existentes.md): hay adaptador de entrada y de salida.
+
 ## Siguientes lecturas
 
-- [Arquitectura y paquetes](./architecture.md)
+- [Controles](./controles.md)
+- [Temas y estilos](./temas.md)
+- [Migrar formularios existentes](./migrar-formularios-existentes.md)
 - [API pública](./api.md)
-- [ADR-001: decisiones de partida](./adr/001-arquitectura-y-api-publica.md)
+- [Arquitectura](./architecture.md)

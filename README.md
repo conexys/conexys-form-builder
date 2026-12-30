@@ -2,7 +2,7 @@
 
 Editor visual de formularios con drag & drop y renderer para React. TypeScript estricto, sin jQuery, con definición JSON validada, eventos, plugins, i18n y temas.
 
-> **Estado:** F1 completada — `schema` (tipos, Zod, migraciones y adaptador de formato de componentes) y `core` (store, comandos, historial, serialización, i18n y eventos) implementados con tests. Los componentes React llegan en F2 (render) y F3 (editor). Ver [estado por fases](./docs/README.md#estado-de-la-documentación) y [documentación](./docs/README.md).
+> **Estado:** F2 completada — `schema` y `core` (F1) más `<FormRender />`, `useFormRender`, validación, temas y estilos CSS con variables. El editor `<FormBuilder />` llega en F3. Ver [estado por fases](./docs/README.md#estado-de-la-documentación) y [documentación](./docs/README.md).
 
 ## Paquetes
 
@@ -11,6 +11,26 @@ Editor visual de formularios con drag & drop y renderer para React. TypeScript e
 | [`@conexys/form-builder`](./packages/react)         | Paquete público: `<FormBuilder>`, `<FormRender>`, hooks y estilos              |
 | [`@conexys/form-builder-core`](./packages/core)     | Motor sin framework: store, comandos, historial, serialización, i18n y eventos |
 | [`@conexys/form-builder-schema`](./packages/schema) | Tipos, esquemas de validación, valores por defecto y migraciones del JSON      |
+
+## Uso rápido
+
+```tsx
+import { FormRender, parseDefinition } from '@conexys/form-builder'
+import '@conexys/form-builder/styles.css'
+
+const definition = parseDefinition([
+  { type: 'text', name: 'email', subtype: 'email', label: 'Email', required: true },
+])
+
+<FormRender
+  definition={definition}
+  theme="conexys"
+  submitLabel="Enviar"
+  onSubmit={(values) => console.log(values)}
+/>
+```
+
+Más en la [guía de primeros pasos](./docs/getting-started.md).
 
 ## Desarrollo
 

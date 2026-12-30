@@ -12,11 +12,13 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsup src/index.ts --format esm --dts --clean",
@@ -31,5 +33,26 @@
   },
   "dependencies": {
     "zod": "^4.6.7"
+  },
+  "homepage": "https://github.com/conexys/conexys-form-builder#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/conexys/conexys-form-builder.git",
+    "directory": "packages/schema"
+  },
+  "bugs": {
+    "url": "https://github.com/conexys/conexys-form-builder/issues"
+  },
+  "author": "Conexys",
+  "keywords": [
+    "form-builder",
+    "forms",
+    "json-schema",
+    "zod",
+    "validation",
+    "typescript"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }

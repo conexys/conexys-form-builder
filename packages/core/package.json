@@ -12,11 +12,13 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsup src/index.ts --format esm --dts --clean",
@@ -31,5 +33,27 @@
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
+  },
+  "homepage": "https://github.com/conexys/conexys-form-builder#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/conexys/conexys-form-builder.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/conexys/conexys-form-builder/issues"
+  },
+  "author": "Conexys",
+  "keywords": [
+    "form-builder",
+    "forms",
+    "state",
+    "commands",
+    "undo-redo",
+    "i18n",
+    "typescript"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }

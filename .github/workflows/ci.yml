@@ -23,6 +23,8 @@ jobs:
       - run: pnpm format:check
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm bundle:size
+      - run: pnpm check:packages
       - name: Instalar Chromium de Playwright
         run: pnpm --filter @conexys/form-builder-demo exec playwright install --with-deps chromium
       - name: e2e

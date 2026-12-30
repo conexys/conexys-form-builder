@@ -1,0 +1,41 @@
+name: Release
+
+# Publicación automática con provenance (OIDC). Requiere configurar en npm el
+# Trusted Publisher de cada paquete apuntando a este repositorio y workflow.
+# Para la primera versión (0.1.0) el publish es manual con OTP: ver docs/releasing.md.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm bundle:size
+      - run: pnpm check:packages
+      - name: Empaquetar paquetes
+        run: pnpm pack:packages
+      - name: Publicar en npm (provenance)
+        run: |
+          npm publish ./tarballs/conexys-form-builder-schema-*.tgz --access public --provenance
+          npm publish ./tarballs/conexys-form-builder-core-*.tgz --access public --provenance
+          npm publish ./tarballs/conexys-form-builder-[0-9]*.tgz --access public --provenance

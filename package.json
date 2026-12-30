@@ -15,9 +15,15 @@
     "format:check": "prettier --check .",
     "test": "pnpm -r --if-present test",
     "e2e": "pnpm build && pnpm --filter @conexys/form-builder-demo e2e",
-    "dev": "pnpm --filter @conexys/form-builder-demo dev"
+    "dev": "pnpm --filter @conexys/form-builder-demo dev",
+    "bundle:size": "node scripts/bundle-size.mjs",
+    "check:packages": "pnpm --filter \"./packages/*\" exec publint && pnpm --filter \"./packages/*\" exec attw --pack . --profile esm-only --exclude-entrypoints ./styles.css",
+    "pack:packages": "bash scripts/pack-packages.sh",
+    "changeset": "changeset",
+    "changeset:status": "changeset status"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.6",
     "@changesets/cli": "^3.2.0",
     "@eslint/js": "^10.0.1",
     "@vitest/coverage-v8": "^5.1.2",
@@ -26,6 +32,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.1",
     "prettier": "^3.10.3",
+    "publint": "^0.3.25",
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.79.0",

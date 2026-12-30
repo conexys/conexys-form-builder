@@ -15,11 +15,13 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./styles.css": "./dist/styles.css"
+    "./styles.css": "./dist/styles.css",
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsup src/index.ts --format esm --dts --clean && cp src/styles.css dist/styles.css",
@@ -48,5 +50,27 @@
     "tsup": "^9.0.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
+  },
+  "homepage": "https://github.com/conexys/conexys-form-builder#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/conexys/conexys-form-builder.git",
+    "directory": "packages/react"
+  },
+  "bugs": {
+    "url": "https://github.com/conexys/conexys-form-builder/issues"
+  },
+  "author": "Conexys",
+  "keywords": [
+    "form-builder",
+    "forms",
+    "react",
+    "drag-and-drop",
+    "dnd-kit",
+    "form-render",
+    "typescript"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }

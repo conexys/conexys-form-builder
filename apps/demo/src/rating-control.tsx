@@ -1,4 +1,4 @@
-import { registerControl, type ControlComponentProps } from '@conexys/form-builder'
+import { controlPlugin, unregisterControl, type ControlComponentProps } from '@conexys/form-builder'
 
 function RatingInput({ value, onChange, disabled, readOnly, config, id, error }: ControlComponentProps) {
   const max = typeof config.max === 'number' ? config.max : 5
@@ -35,17 +35,26 @@ function RatingInput({ value, onChange, disabled, readOnly, config, id, error }:
 }
 
 /**
- * Control personalizado de ejemplo: se registra en la paleta del editor como
- * "Valoración" y se guarda en el JSON como `type: "custom"` con
- * `controlConfig: { type: "rating", max: 5 }`.
+ * Plugin de ejemplo: registra el control "Valoración" y sus etiquetas i18n.
+ * Se guarda en el JSON como `type: "custom"` con `controlConfig.type: "rating"`.
  */
-registerControl({
-  type: 'rating',
-  label: 'Valoración',
-  icon: '★',
-  component: RatingInput,
-  defaultField: {
-    description: 'Control personalizado registrado con registerControl',
-    controlConfig: { max: 5 },
+controlPlugin({
+  name: 'rating',
+  install: (api) => {
+    api.addMessages('es', { 'rating.label': 'Valoración' })
+    api.addMessages('en', { 'rating.label': 'Rating' })
+    api.registerControl({
+      type: 'rating',
+      labelKey: 'rating.label',
+      icon: '★',
+      component: RatingInput,
+      defaultField: {
+        description: 'Puntúa del 1 al 5 (control personalizado con controlPlugin)',
+        controlConfig: { max: 5 },
+      },
+    })
+  },
+  uninstall: () => {
+    unregisterControl('rating')
   },
 })

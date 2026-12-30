@@ -1,9 +1,16 @@
 import { useMemo, useState } from 'react'
 
-import { FormBuilder, FormRender, parseDefinition } from '@conexys/form-builder'
-import type { FormDefinition, FormValues } from '@conexys/form-builder'
+import {
+  FormBuilder,
+  FormRender,
+  parseDefinition,
+  type FormDefinition,
+  type FormTemplate,
+} from '@conexys/form-builder'
+import type { FormValues } from '@conexys/form-builder'
 import '@conexys/form-builder/styles.css'
 
+import contacto from '../../../examples/plantilla-contacto.json'
 import registro from '../../../examples/registro.json'
 
 type DemoTab = 'editor' | 'render'
@@ -14,15 +21,24 @@ export default function App() {
   const [tab, setTab] = useState<DemoTab>('editor')
   const [submitted, setSubmitted] = useState<FormValues | null>(null)
 
+  const templates = useMemo<FormTemplate[]>(
+    () => [
+      { id: 'registro', label: 'Registro', definition: initial },
+      { id: 'contacto', label: 'Contacto', definition: parseDefinition(contacto) },
+    ],
+    [initial],
+  )
+
   return (
     <main className="demo demo--wide">
       <header className="demo__header">
         <p className="demo__eyebrow">@conexys/form-builder</p>
         <h1>Editor visual + render</h1>
         <p>
-          Edita el formulario de registro con el editor (F3): añade, reordena, selecciona y cambia propiedades
-          —incluidos los atributos de tu app como <code>permission</code>—. Pásalo a <strong>Render</strong>{' '}
-          para probarlo como lo verá el usuario.
+          Edita el formulario de registro con el editor: añade, reordena, cambia propiedades y atributos
+          (incluidos los de tu app como <code>permission</code>), prueba el control personalizado{' '}
+          <strong>Valoración</strong> y carga plantillas desde la toolbar. Pásalo a <strong>Render</strong>{' '}
+          para verlo como el usuario.
         </p>
       </header>
 
@@ -54,6 +70,7 @@ export default function App() {
             onChange={(next) => setDefinition(next)}
             theme="conexys"
             ariaLabel="Editor del formulario de registro"
+            options={{ templates }}
           />
         </section>
       ) : (

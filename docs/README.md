@@ -24,6 +24,7 @@ Para quien integra el paquete en una aplicación o contribuye al código.
 
 - [Arquitectura](./architecture.md)
 - [API pública](./api.md)
+- [Publicación (npm)](./releasing.md)
 
 ### Decisiones de arquitectura (ADR)
 

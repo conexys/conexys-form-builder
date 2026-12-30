@@ -1,5 +1,9 @@
 # @conexys/form-builder
 
+[![npm version](https://img.shields.io/npm/v/@conexys%2Fform-builder.svg)](https://www.npmjs.com/package/@conexys/form-builder)
+[![CI](https://github.com/conexys/conexys-form-builder/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/conexys/conexys-form-builder/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
 Editor visual de formularios con drag & drop y renderer para React. TypeScript estricto, sin jQuery, con definición JSON validada, eventos, plugins, i18n y temas.
 
 > **Estado:** F6 completada — paquete funcional con editor, renderer, extensibilidad, documentación completa, demo por secciones y e2e con Playwright. Queda F7 (CI de publicación y publicar `0.1.0` en npm con OK explícito).
@@ -24,6 +28,8 @@ Editor visual de formularios con drag & drop y renderer para React. TypeScript e
 ## Instalación
 
 ```bash
+npm i @conexys/form-builder react react-dom
+# o
 pnpm add @conexys/form-builder react react-dom
 ```
 

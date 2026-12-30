@@ -1,19 +1,22 @@
 # API pública
 
-> **Estado:** `schema` y `core` (F1) y `<FormRender />` + `useFormRender` + validación (F2) implementados y con tests. `<FormBuilder />` y el resto de la extensibilidad llegan en F3–F5.
+> **Estado:** `schema` y `core` (F1), `<FormRender />` + `useFormRender` + validación (F2) y `<FormBuilder />` (F3) implementados y con tests. La extensibilidad (attrs/eventos de usuario, plugins, i18n completa, plantillas, RTL) llega en F4–F5.
 
 ## Paquetes
 
-| Paquete                        | Estado         | Uso                                                                                       |
-| ------------------------------ | -------------- | ----------------------------------------------------------------------------------------- |
-| `@conexys/form-builder-schema` | ✅ F1          | Tipos, validación, normalización, migraciones y adaptadores de formato                    |
-| `@conexys/form-builder-core`   | ✅ F1          | Store, comandos, historial, serialización, valores por defecto, i18n y eventos            |
-| `@conexys/form-builder`        | ✅ F2 (render) | `<FormRender />`, `useFormRender`, validación, estilos y reexportación de `schema`+`core` |
+| Paquete                        | Estado   | Uso                                                                            |
+| ------------------------------ | -------- | ------------------------------------------------------------------------------ |
+| `@conexys/form-builder-schema` | ✅ F1    | Tipos, validación, normalización, migraciones y adaptadores de formato         |
+| `@conexys/form-builder-core`   | ✅ F1    | Store, comandos, historial, serialización, valores por defecto, i18n y eventos |
+| `@conexys/form-builder`        | ✅ F2–F3 | `<FormRender />`, `useFormRender`, validación, `<FormBuilder />` y estilos     |
 
 ## `@conexys/form-builder`
 
 ```ts
 import {
+  FormBuilder,
+  createDefaultField,
+  PALETTE_TYPES,
   FormRender,
   useFormRender,
   validateField,
@@ -297,9 +300,9 @@ Diccionarios base `es`/`en` con las mismas claves (`messagesEs`, `messagesEn`, `
 
 Cada mutación emite su evento específico y termina con `form:change`. `undo`/`redo` emiten `form:change`. Bus independiente: `createEventBus<Event>()` con `on/emit/clear/size`.
 
-## `<FormBuilder />` (previsto, F3–F5)
+## `<FormBuilder />` ✅ F3
 
-Editor visual. Controlado si se pasa `value`; no controlado si solo se pasa `defaultValue`.
+Editor visual de formularios. Controlado si se pasa `value`; no controlado si solo se pasa `defaultValue`. Guía de uso en [Editor visual](./editor.md).
 
 ```tsx
 <FormBuilder
@@ -313,26 +316,30 @@ Editor visual. Controlado si se pasa `value`; no controlado si solo se pasa `def
 />
 ```
 
-| Prop                                   | Tipo                           | Descripción                                           |
-| -------------------------------------- | ------------------------------ | ----------------------------------------------------- |
-| `value`                                | `FormDefinition`               | Definición controlada                                 |
-| `defaultValue`                         | `FormDefinition`               | Definición inicial en modo no controlado              |
-| `onChange`                             | `(definition, event) => void`  | Se dispara con cada cambio estructural o de atributos |
-| `onSave`                               | `(definition, data) => void`   | Acción de guardar desde la toolbar                    |
-| `onAddField`                           | `(field, index) => void`       | Campo añadido                                         |
-| `onRemoveField`                        | `(field) => void`              | Campo eliminado                                       |
-| `onMoveField`                          | `(field, from, to) => void`    | Campo reordenado                                      |
-| `onFieldSelect`                        | `(id: string \| null) => void` | Selección de campo                                    |
-| `onOpenFieldEdit` / `onCloseFieldEdit` | `(id) => void`                 | Apertura/cierre del panel de propiedades              |
-| `onClear`                              | `() => void`                   | Se vació el formulario                                |
-| `options`                              | `FormBuilderOptions`           | Opciones del editor (ver abajo)                       |
-| `theme`                                | `string`                       | Clase de tema (`cfb-theme-<nombre>`)                  |
-| `ref`                                  | `FormBuilderRef`               | API imperativa                                        |
+| Prop                                   | Tipo                           | Descripción                                                                         |
+| -------------------------------------- | ------------------------------ | ----------------------------------------------------------------------------------- |
+| `value`                                | `FormDefinition`               | Definición controlada (si cambia desde fuera, se sincroniza sin emitir `onChange`)  |
+| `defaultValue`                         | `FormDefinition`               | Definición inicial en modo no controlado                                            |
+| `onChange`                             | `(definition, event) => void`  | Cada cambio estructural o de propiedades; `event` es el `FormBuilderEvent` asociado |
+| `onSave`                               | `(definition, data) => void`   | Acción de guardar desde la toolbar; `data` es `getFormData(definition)`             |
+| `onAddField`                           | `(field, index) => void`       | Campo añadido                                                                       |
+| `onRemoveField`                        | `(field) => void`              | Campo eliminado                                                                     |
+| `onMoveField`                          | `(field, from, to) => void`    | Campo reordenado                                                                    |
+| `onFieldSelect`                        | `(id: string \| null) => void` | Selección de campo                                                                  |
+| `onOpenFieldEdit` / `onCloseFieldEdit` | `(id) => void`                 | Apertura/cierre del panel de propiedades                                            |
+| `onClear`                              | `() => void`                   | Se vació el formulario                                                              |
+| `options`                              | `FormBuilderOptions`           | Opciones del editor (ver abajo)                                                     |
+| `theme`                                | `string`                       | Clase de tema (`cfb-theme-<nombre>`)                                                |
+| `className`, `id`, `ariaLabel`         | `string`                       | Clase extra, id de raíz y etiqueta accesible de la región                           |
+| `ref`                                  | `FormBuilderRef`               | API imperativa                                                                      |
 
-`FormBuilderRef`: `getData()`, `setData(definition)`, `clear()`, `showData()`, `toggleFieldEdit(id)`, `closeAllFieldEdit()`, `undo()`, `redo()`, `validate()`.
+`FormBuilderRef`: `getData()`, `setData(definition)`, `clear()`, `showData()` (JSON legible), `toggleFieldEdit(id)`, `closeAllFieldEdit()`, `undo()`, `redo()`, `validate()`.
 
-`FormBuilderOptions` (v0.1): `locale`, `messages`, `controls`, `controlOrder`, `disabledControls`, `typeUserAttrs`, `typeUserEvents`, `templates`, `inputSets`, `actionButtons`, `showToolbar`, `readOnly`, `preview`, `historyLimit`, `scrollToFieldOnAdd`.
+`FormBuilderOptions` (implementadas en F3): `locale`, `messages`, `theme`, `readOnly`, `showToolbar`, `historyLimit`, `actionButtons` (`{ id, label, className?, disabled?, onClick(definition) }[]`). El resto de opciones previstas en el diseño (`controls`, `controlOrder`, `typeUserAttrs`, `typeUserEvents`, `templates`, `inputSets`, `preview`, `scrollToFieldOnAdd`) se incorporan en F4–F5.
 
-### `useFormBuilder` (previsto)
+**Interacción**: paleta con clic y drag & drop (`dnd-kit`), reordenación con asa (puntero y teclado), duplicar/eliminar, atajos `Ctrl/Cmd+Z`, `Ctrl/Cmd+Shift+Z`, `Ctrl+Y`, panel de propiedades básico + editor de `attrs`, vista previa con anchos Escritorio/Tablet/Móvil y modo render.
 
-- `useFormBuilder(options)` → `{ definition, actions, canUndo, canRedo, selectedId }`.
+### Utilidades del editor
+
+- `createDefaultField(type, definition, i18n)` → campo válido con defaults razonables e `id`/`name` únicos.
+- `PALETTE_TYPES` y `PALETTE_ICONS` → tipos e iconos de la paleta.

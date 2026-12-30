@@ -2,7 +2,7 @@
 
 Editor visual de formularios con drag & drop y renderer para React. TypeScript estricto, sin jQuery, con definición JSON validada, eventos, plugins, i18n y temas.
 
-> **Estado:** F2 completada — `schema` y `core` (F1) más `<FormRender />`, `useFormRender`, validación, temas y estilos CSS con variables. El editor `<FormBuilder />` llega en F3. Ver [estado por fases](./docs/README.md#estado-de-la-documentación) y [documentación](./docs/README.md).
+> **Estado:** F3 completada — `schema` y `core` (F1), `<FormRender />`, `useFormRender`, validación, temas y estilos (F2) y `<FormBuilder />` con drag & drop, panel de propiedades, undo/redo, preview y modo render (F3). Ver [estado por fases](./docs/README.md#estado-de-la-documentación) y [documentación](./docs/README.md).
 
 ## Paquetes
 
@@ -31,6 +31,17 @@ const definition = parseDefinition([
 ```
 
 Más en la [guía de primeros pasos](./docs/getting-started.md).
+
+### Editor visual
+
+```tsx
+function MiEditor() {
+  const [definition, setDefinition] = useState<FormDefinition>(parseDefinition([]))
+  return <FormBuilder value={definition} onChange={setDefinition} theme="conexys" />
+}
+```
+
+Guía completa en [Editor visual](./docs/editor.md).
 
 ## Desarrollo
 

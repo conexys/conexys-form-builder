@@ -2,7 +2,7 @@
 
 `@conexys/form-builder` permite **construir formularios visualmente** y **renderizarlos** en cualquier aplicación React a partir de un JSON.
 
-> **Estado (F2):** `<FormRender />`, `useFormRender` y la validación ya están disponibles. El editor `<FormBuilder />` llega en F3.
+> **Estado (F3):** `<FormRender />`, `useFormRender`, validación y el editor `<FormBuilder />` ya están disponibles.
 
 ## Instalación
 
@@ -62,6 +62,32 @@ export function MiFormulario() {
 - `values` + `onChange` permiten el modo controlado; `defaultValues` es el modo no controlado.
 - Para usar un título o control propio del formulario, añade campos `header`, `paragraph` o `button`.
 
+## Editar un formulario visualmente
+
+```tsx
+import { useState } from 'react'
+import { FormBuilder, parseDefinition, type FormDefinition } from '@conexys/form-builder'
+import '@conexys/form-builder/styles.css'
+
+const initial: FormDefinition = parseDefinition([
+  { type: 'text', name: 'nombre', label: 'Nombre', required: true },
+])
+
+export function MiEditor() {
+  const [definition, setDefinition] = useState(initial)
+  return (
+    <FormBuilder
+      value={definition}
+      onChange={(next) => setDefinition(next)}
+      theme="conexys"
+      ariaLabel="Editor de mi formulario"
+    />
+  )
+}
+```
+
+El editor incluye paleta, lienzo drag & drop, panel de propiedades (con `attrs` de la app como `permission`), toolbar con undo/redo y vistas de preview/render. Detalles en [Editor visual](./editor.md).
+
 ## Qué guardar en el backend
 
 La definición se serializa como un **JSON versionado**:
@@ -88,6 +114,7 @@ Si tu backend usa el formato de componentes (`component`, `items`, `permission`,
 
 ## Siguientes lecturas
 
+- [Editor visual](./editor.md)
 - [Controles](./controles.md)
 - [Temas y estilos](./temas.md)
 - [Migrar formularios existentes](./migrar-formularios-existentes.md)

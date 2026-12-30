@@ -9,6 +9,7 @@ Para quien construye y mantiene formularios con el paquete.
 - [Primeros pasos](./getting-started.md)
 - [Controles](./controles.md)
 - [Temas y estilos](./temas.md)
+- [Editor visual](./editor.md)
 - [Migrar formularios existentes](./migrar-formularios-existentes.md)
 - Personalización: atributos y eventos de campo — _F5_
 - Plugins de control — _F5_
@@ -30,7 +31,7 @@ Para quien integra el paquete en una aplicación o contribuye al código.
 | F0   | Índice, arquitectura, API (diseño), ADR-001                  | ✅     |
 | F1   | Modelo JSON, adaptador de componentes, store, comandos, i18n | ✅     |
 | F2   | `<FormRender>`, controles base, temas, validación            | ✅     |
-| F3   | `<FormBuilder>`, atajos y edición                            | ⏳     |
+| F3   | `<FormBuilder>`, atajos y edición                            | ✅     |
 | F4   | Controles y subtipos completos                               | ⏳     |
 | F5   | Extensibilidad (attrs, eventos, plugins, i18n)               | ⏳     |
 | F6   | Recetas y demo publicable                                    | ⏳     |

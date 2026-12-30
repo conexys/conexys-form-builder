@@ -2,7 +2,7 @@
 
 Editor visual de formularios con drag & drop y renderer para React. TypeScript estricto, sin jQuery.
 
-> **Estado F2:** `<FormRender />`, `useFormRender`, validación, temas y estilos disponibles. `<FormBuilder />` (editor visual) llega en F3.
+> **Estado F3:** `<FormRender />` + `useFormRender` + validación (F2) y `<FormBuilder />` con paleta, drag & drop, panel de propiedades, undo/redo, preview responsive y modo render (F3).
 
 ## Instalación
 
@@ -29,13 +29,22 @@ const definition = parseDefinition([
 />
 ```
 
-## API
+## Editar un formulario
 
-- `<FormRender definition values defaultValues onChange onFieldChange onSubmit onInvalid errors locale messages theme layout disabled readOnly submitLabel ref />`
-- `useFormRender({ definition, ... })` para renderers propios.
-- Reexporta toda la API de `@conexys/form-builder-core` y `@conexys/form-builder-schema`.
-- Estilos: `import '@conexys/form-builder/styles.css'` (variables `--cfb-*`).
+```tsx
+import { useState } from 'react'
+import { FormBuilder, parseDefinition, type FormDefinition } from '@conexys/form-builder'
+
+export function MiEditor() {
+  const [definition, setDefinition] = useState<FormDefinition>(parseDefinition([]))
+  return <FormBuilder value={definition} onChange={setDefinition} theme="conexys" />
+}
+```
+
+- `options`: `locale`, `messages`, `theme`, `readOnly`, `showToolbar`, `historyLimit`, `actionButtons`.
+- `ref`: `getData`, `setData`, `clear`, `showData`, `toggleFieldEdit`, `closeAllFieldEdit`, `undo`, `redo`, `validate`.
+- Atajos: `Ctrl/Cmd+Z` deshacer, `Ctrl/Cmd+Shift+Z` o `Ctrl+Y` rehacer.
 
 ## Documentación
 
-Ver [docs](../../docs/README.md), [API](../../docs/api.md), [controles](../../docs/controles.md) y [temas](../../docs/temas.md).
+Ver [docs](../../docs/README.md): [API](../../docs/api.md), [editor](../../docs/editor.md), [controles](../../docs/controles.md), [temas](../../docs/temas.md) y [migración](../../docs/migrar-formularios-existentes.md).

@@ -1,0 +1,103 @@
+[
+  {
+    "component": "inputtext",
+    "name": "email",
+    "type": "text",
+    "label": "login.email",
+    "style": "login",
+    "autocomplete": "off",
+    "minlength": 5,
+    "required": true,
+    "validatetype": "email",
+    "check": "email",
+    "permission": 100
+  },
+  {
+    "component": "inputtext",
+    "name": "username",
+    "type": "text",
+    "label": "login.username",
+    "style": "login",
+    "autocomplete": "off",
+    "maxlength": 20,
+    "minlength": 5,
+    "required": true,
+    "check": "username",
+    "permission": 100
+  },
+  {
+    "component": "inputpassword",
+    "name": "password",
+    "type": "passwordnorm",
+    "label": "login.password",
+    "className": "form-check-input",
+    "style": "login",
+    "autocomplete": "off",
+    "showPasswordToggle": true,
+    "minlength": 5,
+    "required": true,
+    "permission": 100
+  },
+  {
+    "component": "inputtext",
+    "name": "name",
+    "type": "text",
+    "label": "login.name",
+    "style": "login",
+    "autocomplete": "off",
+    "required": true,
+    "permission": 100
+  },
+  {
+    "component": "inputtext",
+    "name": "lastname",
+    "type": "text",
+    "label": "login.lastname",
+    "style": "login",
+    "autocomplete": "off",
+    "required": true,
+    "permission": 100
+  },
+  {
+    "component": "inputckeditor",
+    "name": "biography",
+    "type": "text",
+    "label": "Biografia",
+    "style": "login",
+    "autocomplete": "off",
+    "required": true,
+    "permission": 6
+  },
+  {
+    "component": "select",
+    "name": "user_type",
+    "type": "text",
+    "label": "Tipo de usuario",
+    "style": "login",
+    "autocomplete": "off",
+    "required": true,
+    "permission": 2,
+    "items": [
+      { "item": "si", "textitem": "SI" },
+      { "item": "no", "textitem": "NO" }
+    ],
+    "url": "rollist",
+    "itemKey": "id",
+    "textitemKey": "user_type"
+  },
+  {
+    "component": "select",
+    "name": "status",
+    "type": "text",
+    "label": "Estado",
+    "style": "login",
+    "autocomplete": "off",
+    "required": true,
+    "permission": 2,
+    "items": [
+      { "item": "active", "textitem": "Activo" },
+      { "item": "pending", "textitem": "Pendiente" },
+      { "item": "deactivated", "textitem": "Desactivado" }
+    ]
+  }
+]

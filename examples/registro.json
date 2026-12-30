@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "meta": {
+    "name": "registro",
+    "title": "Registro de usuario"
+  },
+  "fields": [
+    {
+      "id": "email",
+      "type": "text",
+      "subtype": "email",
+      "name": "email",
+      "label": "Correo electrónico",
+      "labelKey": "login.email",
+      "placeholder": "tu@correo.com",
+      "autocomplete": "email",
+      "minLength": 5,
+      "maxLength": 254,
+      "required": true,
+      "attrs": {
+        "component": "inputtext",
+        "style": "login",
+        "check": "email",
+        "permission": 100
+      }
+    },
+    {
+      "id": "username",
+      "type": "text",
+      "subtype": "text",
+      "name": "username",
+      "label": "Usuario",
+      "labelKey": "login.username",
+      "autocomplete": "username",
+      "minLength": 5,
+      "maxLength": 20,
+      "pattern": "^[A-Za-z0-9._-]+$",
+      "required": true,
+      "attrs": {
+        "component": "inputtext",
+        "style": "login",
+        "check": "username",
+        "permission": 100
+      }
+    },
+    {
+      "id": "password",
+      "type": "text",
+      "subtype": "password",
+      "name": "password",
+      "label": "Contraseña",
+      "labelKey": "login.password",
+      "autocomplete": "new-password",
+      "minLength": 8,
+      "maxLength": 128,
+      "required": true,
+      "attrs": {
+        "component": "inputpassword",
+        "style": "login",
+        "showPasswordToggle": true,
+        "permission": 100
+      }
+    },
+    {
+      "id": "name",
+      "type": "text",
+      "subtype": "text",
+      "name": "name",
+      "label": "Nombre",
+      "labelKey": "login.name",
+      "autocomplete": "given-name",
+      "maxLength": 100,
+      "required": true,
+      "attrs": {
+        "component": "inputtext",
+        "style": "login",
+        "permission": 100
+      }
+    },
+    {
+      "id": "lastname",
+      "type": "text",
+      "subtype": "text",
+      "name": "lastname",
+      "label": "Apellidos",
+      "labelKey": "login.lastname",
+      "autocomplete": "family-name",
+      "maxLength": 100,
+      "required": true,
+      "attrs": {
+        "component": "inputtext",
+        "style": "login",
+        "permission": 100
+      }
+    },
+    {
+      "id": "biography",
+      "type": "textarea",
+      "name": "biography",
+      "label": "Biografía",
+      "rows": 6,
+      "required": true,
+      "attrs": {
+        "component": "inputckeditor",
+        "editor": "ckeditor",
+        "style": "login",
+        "permission": 6
+      }
+    },
+    {
+      "id": "user_type",
+      "type": "select",
+      "name": "user_type",
+      "label": "Tipo de usuario",
+      "required": true,
+      "values": [
+        { "label": "Sí", "value": "si" },
+        { "label": "No", "value": "no" }
+      ],
+      "attrs": {
+        "component": "select",
+        "style": "login",
+        "url": "rollist",
+        "itemKey": "id",
+        "textitemKey": "user_type",
+        "permission": 2
+      }
+    },
+    {
+      "id": "status",
+      "type": "select",
+      "name": "status",
+      "label": "Estado",
+      "required": true,
+      "values": [
+        { "label": "Activo", "value": "active" },
+        { "label": "Pendiente", "value": "pending" },
+        { "label": "Desactivado", "value": "deactivated" }
+      ],
+      "attrs": {
+        "component": "select",
+        "style": "login",
+        "permission": 2
+      }
+    }
+  ]
+}

@@ -1,20 +1,32 @@
 # @conexys/form-builder-schema
 
-Tipos, validación y migraciones del JSON de definición de `@conexys/form-builder`.
+Tipos, validación, normalización y migraciones del JSON de definición de `@conexys/form-builder`.
 
 - Sin dependencias de DOM ni de React.
-- Esquemas de validación y tipos TypeScript inferidos.
-- Valores por defecto y migraciones de versión.
-- Errores de validación legibles con ruta.
-
-> F0: el paquete solo expone `DEFINITION_VERSION`. Los tipos y el esquema completo llegan en F1.
+- Esquemas Zod y tipos TypeScript inferidos.
+- Errores de validación legibles con ruta (`fields[2].values[0].label`).
+- Adaptador para formularios en formato de componentes (`component: 'inputtext'`, `items`, …).
 
 ## Uso
 
 ```ts
-import { DEFINITION_VERSION } from '@conexys/form-builder-schema'
+import {
+  parseDefinition,
+  safeParseDefinition,
+  fromComponentForm,
+  DefinitionError,
+} from '@conexys/form-builder-schema'
+
+const definition = parseDefinition(json) // envelope, array plano, JSON en texto o formato de componentes
+
+const result = safeParseDefinition(json)
+if (!result.success) {
+  for (const issue of result.error.issues) console.error(issue.path, issue.message)
+}
+
+const migrated = fromComponentForm(legacyJson)
 ```
 
 ## Documentación
 
-Ver [docs/](../../docs/README.md).
+Ver [docs](../../docs/api.md) y [ADR-001](../../docs/adr/001-arquitectura-y-api-publica.md).

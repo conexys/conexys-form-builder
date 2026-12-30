@@ -7,6 +7,7 @@
 Para quien construye y mantiene formularios con el paquete.
 
 - [Primeros pasos](./getting-started.md)
+- [Ejecutar la demo](./demo.md)
 - [Controles](./controles.md)
 - [Controles personalizados](./controles-personalizados.md)
 - [Plugins de control](./plugins.md)

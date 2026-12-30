@@ -115,6 +115,7 @@ Si tu backend usa el formato de componentes (`component`, `items`, `permission`,
 ## Siguientes lecturas
 
 - [Editor visual](./editor.md)
+- [Ejecutar la demo](./demo.md)
 - [Controles](./controles.md)
 - [Temas y estilos](./temas.md)
 - [Migrar formularios existentes](./migrar-formularios-existentes.md)

@@ -94,6 +94,7 @@ examples/         definiciones JSON de ejemplo
 - [Guía de usuario](./docs/README.md#guía-de-usuario): primeros pasos, controles, controles personalizados, plugins, i18n, temas, editor, personalización, recetas y migración.
 - [Documentación técnica](./docs/README.md#documentación-técnica): arquitectura, API pública y ADRs (001–006).
 - [Primeros pasos](./docs/getting-started.md) · [API](./docs/api.md) · [Editor](./docs/editor.md) · [Plugins](./docs/plugins.md) · [Recetas](./docs/recipes.md).
+- [Ejecutar la demo](./docs/demo.md) (local y desde otro ordenador de la red).
 
 ## Licencia
 

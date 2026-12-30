@@ -5,8 +5,14 @@
  */
 
 export {
+  BUTTON_SUBTYPES,
+  DATE_SUBTYPES,
   DEFINITION_VERSION,
   DefinitionError,
+  FIELD_TYPES,
+  HEADER_SUBTYPES,
+  NUMBER_SUBTYPES,
+  TEXT_SUBTYPES,
   definitionSchema,
   fieldSchema,
   fromComponentForm,

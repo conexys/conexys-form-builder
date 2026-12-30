@@ -30,4 +30,10 @@ describe('ejemplos del repositorio', () => {
       ],
     })
   })
+
+  it('la plantilla de contacto es una definición válida', () => {
+    const definition = parseDefinition(readExample('plantilla-contacto.json'))
+    expect(definition.meta).toEqual({ name: 'contacto', title: 'Contacto' })
+    expect(definition.fields.map((field) => field.name)).toEqual(['nombre', 'email', 'mensaje', 'enviar'])
+  })
 })

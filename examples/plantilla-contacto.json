@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "meta": {
+    "name": "contacto",
+    "title": "Contacto"
+  },
+  "fields": [
+    {
+      "id": "nombre",
+      "type": "text",
+      "subtype": "text",
+      "name": "nombre",
+      "label": "Nombre",
+      "autocomplete": "name",
+      "maxLength": 100,
+      "required": true
+    },
+    {
+      "id": "email",
+      "type": "text",
+      "subtype": "email",
+      "name": "email",
+      "label": "Email",
+      "autocomplete": "email",
+      "maxLength": 254,
+      "required": true
+    },
+    {
+      "id": "mensaje",
+      "type": "textarea",
+      "name": "mensaje",
+      "label": "Mensaje",
+      "rows": 4,
+      "maxLength": 1000,
+      "required": true
+    },
+    {
+      "id": "enviar",
+      "type": "button",
+      "subtype": "submit",
+      "name": "enviar",
+      "label": "Enviar"
+    }
+  ]
+}

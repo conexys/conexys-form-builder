@@ -1,0 +1,280 @@
+/* @conexys/form-builder — estilos base con variables CSS */
+
+.cfb-form-wrapper {
+  --cfb-font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --cfb-font-size: 0.95rem;
+  --cfb-color-text: #1b1f24;
+  --cfb-color-muted: #5b6470;
+  --cfb-color-bg: #ffffff;
+  --cfb-color-border: #c9d1da;
+  --cfb-color-primary: #2563eb;
+  --cfb-color-primary-contrast: #ffffff;
+  --cfb-color-error: #b42318;
+  --cfb-color-error-bg: #fef3f2;
+  --cfb-color-focus: #2563eb;
+  --cfb-radius: 8px;
+  --cfb-border-width: 1px;
+  --cfb-spacing: 1rem;
+  --cfb-gap: 0.375rem;
+  --cfb-field-max-width: 100%;
+  --cfb-focus-ring: 0 0 0 3px color-mix(in srgb, var(--cfb-color-focus) 28%, transparent);
+
+  color: var(--cfb-color-text);
+  font-family: var(--cfb-font-family);
+  font-size: var(--cfb-font-size);
+  max-width: 100%;
+}
+
+.cfb-theme-conexys {
+  --cfb-color-primary: #0f766e;
+  --cfb-color-focus: #0f766e;
+  --cfb-radius: 10px;
+}
+
+.cfb-form,
+.cfb-form * {
+  box-sizing: border-box;
+}
+
+.cfb-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cfb-spacing);
+  width: 100%;
+}
+
+.cfb-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cfb-gap);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: var(--cfb-field-max-width);
+}
+
+.cfb-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--cfb-color-text);
+}
+
+.cfb-required {
+  color: var(--cfb-color-error);
+}
+
+.cfb-input,
+.cfb-select,
+.cfb-textarea {
+  width: 100%;
+  font: inherit;
+  font-size: var(--cfb-font-size);
+  line-height: 1.4;
+  color: inherit;
+  background: var(--cfb-color-bg);
+  border: var(--cfb-border-width) solid var(--cfb-color-border);
+  border-radius: var(--cfb-radius);
+  padding: 0.55rem 0.7rem;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.cfb-textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.cfb-input::placeholder,
+.cfb-textarea::placeholder {
+  color: var(--cfb-color-muted);
+  opacity: 0.8;
+}
+
+.cfb-input:focus-visible,
+.cfb-select:focus-visible,
+.cfb-textarea:focus-visible,
+.cfb-button:focus-visible,
+.cfb-checkbox__input:focus-visible,
+.cfb-option input:focus-visible {
+  outline: 2px solid var(--cfb-color-focus);
+  outline-offset: 2px;
+  box-shadow: var(--cfb-focus-ring);
+}
+
+.cfb-input:disabled,
+.cfb-select:disabled,
+.cfb-textarea:disabled,
+.cfb-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+  background: #f3f4f6;
+}
+
+.cfb-input[readonly],
+.cfb-textarea[readonly] {
+  background: #f8fafc;
+}
+
+.cfb-field--error .cfb-input,
+.cfb-field--error .cfb-select,
+.cfb-field--error .cfb-textarea {
+  border-color: var(--cfb-color-error);
+  background: var(--cfb-color-error-bg);
+}
+
+.cfb-description {
+  color: var(--cfb-color-muted);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.cfb-error {
+  color: var(--cfb-color-error);
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.cfb-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.cfb-options--inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.cfb-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: var(--cfb-font-size);
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.cfb-option input,
+.cfb-checkbox__input {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  accent-color: var(--cfb-color-primary);
+  cursor: pointer;
+}
+
+.cfb-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cfb-label--checkbox {
+  font-weight: 500;
+}
+
+.cfb-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--cfb-color-text);
+  background: var(--cfb-color-bg);
+  border: var(--cfb-border-width) solid var(--cfb-color-border);
+  border-radius: var(--cfb-radius);
+  padding: 0.6rem 1.05rem;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.cfb-button:hover:not(:disabled) {
+  border-color: var(--cfb-color-primary);
+}
+
+.cfb-button--primary,
+.cfb-button[type='submit'] {
+  color: var(--cfb-color-primary-contrast);
+  background: var(--cfb-color-primary);
+  border-color: var(--cfb-color-primary);
+}
+
+.cfb-button--primary:hover:not(:disabled),
+.cfb-button[type='submit']:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.cfb-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.cfb-header {
+  margin: 0;
+  line-height: 1.25;
+}
+
+.cfb-paragraph {
+  margin: 0;
+  color: var(--cfb-color-text);
+  line-height: 1.5;
+}
+
+.cfb-custom-placeholder {
+  border: 1px dashed var(--cfb-color-border);
+  border-radius: var(--cfb-radius);
+  padding: 0.6rem 0.7rem;
+  color: var(--cfb-color-muted);
+  font-size: 0.85rem;
+}
+
+/* Disposición horizontal (label a la izquierda), para campos simples */
+.cfb-layout-horizontal .cfb-field:not(fieldset):not(.cfb-field--checkbox) {
+  display: grid;
+  grid-template-columns: minmax(9rem, 30%) minmax(0, 1fr);
+  column-gap: var(--cfb-spacing);
+  align-items: start;
+}
+
+.cfb-layout-horizontal .cfb-field:not(fieldset):not(.cfb-field--checkbox) > .cfb-label {
+  grid-column: 1;
+  padding-top: 0.55rem;
+}
+
+.cfb-layout-horizontal .cfb-field:not(fieldset):not(.cfb-field--checkbox) > :not(.cfb-label) {
+  grid-column: 2;
+}
+
+.cfb-layout-horizontal .cfb-field--checkbox .cfb-checkbox {
+  padding-top: 0.2rem;
+}
+
+/* Disposición en línea */
+.cfb-layout-inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.cfb-layout-inline .cfb-field {
+  flex: 1 1 220px;
+}
+
+.cfb-layout-inline .cfb-form__actions {
+  flex-basis: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cfb-form-wrapper * {
+    transition: none !important;
+  }
+}

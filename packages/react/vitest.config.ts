@@ -9,4 +9,8 @@ export default defineConfig({
       '@conexys/form-builder-core': fileURLToPath(new URL('../core/src/index.ts', import.meta.url)),
     },
   },
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test-setup.ts'],
+  },
 })

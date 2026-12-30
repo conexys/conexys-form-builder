@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react'
 
 import type { FormField, FormValue, FormValues, I18n } from '@conexys/form-builder-core'
 
+import type { ControlConfigMap } from './controls/registry'
 import type { FormErrorMap } from './validation'
 
 /** Contexto interno que comparten los campos de `<FormRender />`. */
@@ -12,6 +13,8 @@ export interface FormRenderContextValue {
   errors: FormErrorMap
   disabled: boolean
   readOnly: boolean
+  /** Configuración por tipo para controles personalizados. */
+  controlConfig?: ControlConfigMap
   setValue(field: FormField, value: FormValue): void
   blurField(field: FormField): void
 }

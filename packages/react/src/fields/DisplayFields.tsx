@@ -3,8 +3,9 @@ import { createElement } from 'react'
 import type { ButtonField, CustomField, HeaderField, ParagraphField } from '@conexys/form-builder-core'
 
 import { useFormRenderContext } from '../context'
+import { getControl } from '../controls/registry'
 import { cx, displayText, fieldInputId, labelText, styleFromString } from '../field-utils'
-import { FieldLabel } from './FieldParts'
+import { FieldLabel, FieldMessages } from './FieldParts'
 
 const HEADING_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])
 
@@ -54,16 +55,53 @@ export function ButtonFieldInput({ field }: { field: ButtonField }) {
   )
 }
 
-/** Control personalizado: en F2 se muestra un marcador; el render completo llega en F4. */
+/** Control personalizado: usa el registro (`registerControl`) o muestra un marcador si no existe. */
 export function CustomFieldInput({ field }: { field: CustomField }) {
-  const { formId, i18n } = useFormRenderContext()
+  const { formId, i18n, values, errors, disabled, readOnly, controlConfig, setValue, blurField } =
+    useFormRenderContext()
   const id = fieldInputId(formId, field)
-  const component =
-    typeof field.controlConfig?.component === 'string'
-      ? field.controlConfig.component
+  const error = errors[field.name]
+  const controlType =
+    typeof field.controlConfig?.type === 'string'
+      ? field.controlConfig.type
       : typeof field.attrs?.component === 'string'
         ? field.attrs.component
-        : field.name
+        : undefined
+  const definition = controlType !== undefined ? getControl(controlType) : undefined
+
+  if (definition) {
+    const Component = definition.component
+    const config: Record<string, unknown> = {
+      ...(controlType !== undefined ? controlConfig?.[controlType] : undefined),
+      ...(field.controlConfig ?? {}),
+    }
+    return (
+      <div
+        className={cx('cfb-field', 'cfb-field--custom', error ? 'cfb-field--error' : undefined)}
+        data-field-id={field.id}
+        data-field-type="custom"
+      >
+        <FieldLabel field={field} id={id} i18n={i18n} />
+        <Component
+          field={field}
+          value={values[field.name] ?? ''}
+          onChange={(value) => setValue(field, value)}
+          onBlur={() => blurField(field)}
+          id={id}
+          name={field.name}
+          disabled={disabled || field.disabled === true}
+          readOnly={readOnly}
+          error={error}
+          i18n={i18n}
+          config={config}
+        />
+        <FieldMessages field={field} id={id} error={error} />
+      </div>
+    )
+  }
+
+  const component =
+    controlType ?? (typeof field.attrs?.component === 'string' ? field.attrs.component : field.name)
 
   return (
     <div className="cfb-field cfb-field--custom" data-field-id={field.id} data-field-type="custom">

@@ -4,6 +4,7 @@ import { CSS } from '@dnd-kit/utilities'
 
 import type { FormDefinition, FormField, I18n } from '@conexys/form-builder-core'
 
+import type { ControlConfigMap } from '../controls/registry'
 import { cx, labelText } from '../field-utils'
 import { CANVAS_DROPPABLE_ID } from './dnd-utils'
 import { FieldPreview } from './FieldPreview'
@@ -14,6 +15,7 @@ interface CanvasProps {
   i18n: I18n
   formId: string
   readOnly: boolean
+  controlConfig?: ControlConfigMap
   onSelect: (id: string) => void
   onDuplicate: (id: string) => void
   onRemove: (id: string) => void
@@ -25,6 +27,7 @@ function CanvasFieldCard({
   i18n,
   formId,
   readOnly,
+  controlConfig,
   onSelect,
   onDuplicate,
   onRemove,
@@ -34,6 +37,7 @@ function CanvasFieldCard({
   i18n: I18n
   formId: string
   readOnly: boolean
+  controlConfig?: ControlConfigMap
   onSelect: (id: string) => void
   onDuplicate: (id: string) => void
   onRemove: (id: string) => void
@@ -107,7 +111,12 @@ function CanvasFieldCard({
           </button>
         </div>
       </div>
-      <FieldPreview field={field} i18n={i18n} formId={`${formId}-${field.id}`} />
+      <FieldPreview
+        field={field}
+        i18n={i18n}
+        formId={`${formId}-${field.id}`}
+        controlConfig={controlConfig}
+      />
     </li>
   )
 }
@@ -119,6 +128,7 @@ export function BuilderCanvas({
   i18n,
   formId,
   readOnly,
+  controlConfig,
   onSelect,
   onDuplicate,
   onRemove,
@@ -148,6 +158,7 @@ export function BuilderCanvas({
                   i18n={i18n}
                   formId={formId}
                   readOnly={readOnly}
+                  controlConfig={controlConfig}
                   onSelect={onSelect}
                   onDuplicate={onDuplicate}
                   onRemove={onRemove}

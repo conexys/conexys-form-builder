@@ -2,23 +2,37 @@ import { useDraggable } from '@dnd-kit/core'
 
 import type { FieldType, I18n } from '@conexys/form-builder-core'
 
+import type { ControlDefinition } from '../controls/registry'
 import { cx } from '../field-utils'
 import { PALETTE_ICONS, PALETTE_TYPES } from './defaults'
 
+function paletteLabel(definition: ControlDefinition, i18n: I18n): string {
+  if (definition.label !== undefined) {
+    return definition.label
+  }
+  return i18n.t(definition.labelKey ?? definition.type, undefined, definition.type)
+}
+
 function PaletteItem({
+  dragId,
   type,
-  i18n,
+  controlType,
+  label,
+  icon,
   disabled,
   onAdd,
 }: {
+  dragId: string
   type: FieldType
-  i18n: I18n
+  controlType?: string
+  label: string
+  icon: string
   disabled: boolean
-  onAdd: (type: FieldType) => void
+  onAdd: (type: FieldType, controlType?: string) => void
 }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
-    id: `palette-${type}`,
-    data: { from: 'palette', type },
+    id: dragId,
+    data: controlType !== undefined ? { from: 'palette', type, controlType } : { from: 'palette', type },
     disabled,
   })
 
@@ -29,14 +43,14 @@ function PaletteItem({
         type="button"
         className={cx('cfb-palette__item', isDragging && 'cfb-palette__item--dragging')}
         disabled={disabled}
-        onClick={() => onAdd(type)}
+        onClick={() => onAdd(type, controlType)}
         {...listeners}
         {...attributes}
       >
         <span className="cfb-palette__icon" aria-hidden="true">
-          {PALETTE_ICONS[type]}
+          {icon}
         </span>
-        <span className="cfb-palette__label">{i18n.t(type)}</span>
+        <span className="cfb-palette__label">{label}</span>
       </button>
     </li>
   )
@@ -47,10 +61,12 @@ export function ControlPalette({
   i18n,
   disabled,
   onAdd,
+  registeredControls = [],
 }: {
   i18n: I18n
   disabled: boolean
-  onAdd: (type: FieldType) => void
+  onAdd: (type: FieldType, controlType?: string) => void
+  registeredControls?: ControlDefinition[]
 }) {
   return (
     <aside className="cfb-palette" aria-label={i18n.t('builder.palette')}>
@@ -58,7 +74,27 @@ export function ControlPalette({
       <p className="cfb-builder__hint">{i18n.t('dragToAdd')}</p>
       <ul className="cfb-palette__list">
         {PALETTE_TYPES.map((type) => (
-          <PaletteItem key={type} type={type} i18n={i18n} disabled={disabled} onAdd={onAdd} />
+          <PaletteItem
+            key={type}
+            dragId={`palette-${type}`}
+            type={type}
+            label={i18n.t(type)}
+            icon={PALETTE_ICONS[type]}
+            disabled={disabled}
+            onAdd={onAdd}
+          />
+        ))}
+        {registeredControls.map((definition) => (
+          <PaletteItem
+            key={`custom-${definition.type}`}
+            dragId={`palette-custom-${definition.type}`}
+            type="custom"
+            controlType={definition.type}
+            label={paletteLabel(definition, i18n)}
+            icon={definition.icon ?? '◆'}
+            disabled={disabled}
+            onAdd={onAdd}
+          />
         ))}
       </ul>
     </aside>

@@ -26,6 +26,12 @@ describe('resolveDrop', () => {
     })
   })
 
+  it('propaga controlType en controles registrados de la paleta', () => {
+    expect(
+      resolveDrop({ from: 'palette', type: 'custom', controlType: 'rating' }, CANVAS_DROPPABLE_ID, ids),
+    ).toEqual({ kind: 'add', type: 'custom', controlType: 'rating', index: 3 })
+  })
+
   it('no hace nada si no hay destino', () => {
     expect(resolveDrop({ from: 'palette', type: 'text' }, null, ids)).toBeNull()
     expect(resolveDrop({ from: 'palette', type: 'text' }, undefined, ids)).toBeNull()

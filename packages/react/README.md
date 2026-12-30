@@ -2,7 +2,7 @@
 
 Editor visual de formularios con drag & drop y renderer para React. TypeScript estricto, sin jQuery.
 
-> **Estado F3:** `<FormRender />` + `useFormRender` + validación (F2) y `<FormBuilder />` con paleta, drag & drop, panel de propiedades, undo/redo, preview responsive y modo render (F3).
+> **Estado F4:** `<FormRender />` + `useFormRender` + validación (F2), `<FormBuilder />` con paleta, drag & drop, panel de propiedades completo, undo/redo, preview y modo render (F3–F4), y controles personalizados con `registerControl` (F4).
 
 ## Instalación
 
@@ -44,6 +44,8 @@ export function MiEditor() {
 - `options`: `locale`, `messages`, `theme`, `readOnly`, `showToolbar`, `historyLimit`, `actionButtons`.
 - `ref`: `getData`, `setData`, `clear`, `showData`, `toggleFieldEdit`, `closeAllFieldEdit`, `undo`, `redo`, `validate`.
 - Atajos: `Ctrl/Cmd+Z` deshacer, `Ctrl/Cmd+Shift+Z` o `Ctrl+Y` rehacer.
+- Controles personalizados: `registerControl({ type, label, icon, component, defaultField })`.
+- Panel de propiedades: subtipos, opciones, flags, límites, `controlConfig` y `attrs` de la app.
 
 ## Documentación
 

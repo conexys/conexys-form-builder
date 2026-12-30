@@ -803,3 +803,75 @@
     min-height: 10rem;
   }
 }
+
+/* F4: opciones y controles avanzados en el panel de propiedades */
+
+.cfb-select--sm {
+  padding: 0.35rem 0.5rem;
+  font-size: 0.82rem;
+}
+
+.cfb-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.cfb-props__options {
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--cfb-color-border);
+}
+
+.cfb-props__option-list {
+  list-style: none;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cfb-props__option {
+  padding: 0.4rem;
+  border: 1px solid var(--cfb-color-border);
+  border-radius: calc(var(--cfb-radius) - 2px);
+  background: #fafbfc;
+}
+
+.cfb-props__option-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.cfb-props__option-actions {
+  display: flex;
+  gap: 0.1rem;
+}
+
+.cfb-props__option-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.35rem;
+}
+
+.cfb-props__flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  color: var(--cfb-color-muted);
+  cursor: pointer;
+}
+
+.cfb-props__flag input {
+  width: 0.9rem;
+  height: 0.9rem;
+  margin: 0;
+  accent-color: var(--cfb-color-primary);
+}
+
+.cfb-props__option-add {
+  margin-top: 0.25rem;
+}

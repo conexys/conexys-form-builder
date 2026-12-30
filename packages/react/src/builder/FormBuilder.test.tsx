@@ -111,8 +111,8 @@ describe('<FormBuilder />', () => {
       check: 'email',
     })
 
-    fireEvent.change(screen.getByLabelText('Clave'), { target: { value: 'validatetype' } })
-    fireEvent.change(screen.getByLabelText('Valor'), { target: { value: 'email' } })
+    fireEvent.change(screen.getByLabelText('Clave del atributo'), { target: { value: 'validatetype' } })
+    fireEvent.change(screen.getByLabelText('Valor del atributo'), { target: { value: 'email' } })
     fireEvent.click(screen.getByRole('button', { name: 'Añadir atributo' }))
     expect(ref.current?.getData().fields[0]?.attrs).toMatchObject({ validatetype: 'email' })
 

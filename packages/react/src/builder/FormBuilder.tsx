@@ -30,11 +30,13 @@ import {
   createI18n,
   getFormData,
   parseDefinition,
+  parseField,
   serializeDefinition,
 } from '@conexys/form-builder-core'
 import type { FieldType, FormField } from '@conexys/form-builder-core'
 
 import { FormRender } from '../FormRender'
+import { getControl, getRegisteredControls } from '../controls/registry'
 import { cx, labelText } from '../field-utils'
 import { BuilderCanvas } from './BuilderCanvas'
 import { BuilderToolbar } from './BuilderToolbar'
@@ -208,11 +210,32 @@ export const FormBuilder = forwardRef<FormBuilderRef, FormBuilderProps>(function
   }, [readOnly, store])
 
   const addFieldAt = useCallback(
-    (type: FieldType, index?: number) => {
+    (type: FieldType, index?: number, controlType?: string) => {
       if (readOnly) {
         return
       }
-      const field = createDefaultField(type, store.getState().definition, i18n)
+      const current = store.getState().definition
+      const base = createDefaultField(type, current, i18n)
+      let field = base
+      if (type === 'custom' && controlType !== undefined) {
+        const registration = getControl(controlType)
+        const label =
+          registration?.label ??
+          (registration?.labelKey !== undefined
+            ? i18n.t(registration.labelKey, undefined, registration.type)
+            : undefined)
+        field = parseField({
+          ...base,
+          ...(registration?.defaultField ?? {}),
+          id: base.id,
+          name: base.name,
+          ...(label !== undefined ? { label } : {}),
+          controlConfig: {
+            ...(registration?.defaultField?.controlConfig ?? {}),
+            type: controlType,
+          },
+        })
+      }
       store.addField(field, index)
       store.selectField(field.id)
     },
@@ -220,11 +243,11 @@ export const FormBuilder = forwardRef<FormBuilderRef, FormBuilderProps>(function
   )
 
   const handlePaletteAdd = useCallback(
-    (type: FieldType) => {
+    (type: FieldType, controlType?: string) => {
       if (Date.now() - lastDragEndRef.current < 250) {
         return
       }
-      addFieldAt(type)
+      addFieldAt(type, undefined, controlType)
     },
     [addFieldAt],
   )
@@ -267,7 +290,7 @@ export const FormBuilder = forwardRef<FormBuilderRef, FormBuilderProps>(function
         return
       }
       if (action.kind === 'add') {
-        addFieldAt(action.type, action.index)
+        addFieldAt(action.type, action.index, action.controlType)
       } else {
         store.moveField(action.id, action.toIndex)
       }
@@ -380,6 +403,15 @@ export const FormBuilder = forwardRef<FormBuilderRef, FormBuilderProps>(function
       return null
     }
     if (activeDrag.from === 'palette') {
+      if (activeDrag.controlType !== undefined) {
+        const registration = getControl(activeDrag.controlType)
+        const label =
+          registration?.label ??
+          (registration?.labelKey !== undefined
+            ? i18n.t(registration.labelKey, undefined, registration.type)
+            : i18n.t(activeDrag.controlType, undefined, activeDrag.controlType))
+        return `${registration?.icon ?? '◆'} ${label}`
+      }
       return `${PALETTE_ICONS[activeDrag.type]} ${i18n.t(activeDrag.type)}`
     }
     const field = state.definition.fields.find((candidate) => candidate.id === activeDrag.id)
@@ -412,6 +444,7 @@ export const FormBuilder = forwardRef<FormBuilderRef, FormBuilderProps>(function
             locale={options.locale}
             messages={options.messages}
             theme={resolvedTheme}
+            controlConfig={options.controlConfig}
             ariaLabel={ariaLabel}
           />
         </div>
@@ -458,6 +491,7 @@ export const FormBuilder = forwardRef<FormBuilderRef, FormBuilderProps>(function
                     locale={options.locale}
                     messages={options.messages}
                     theme={resolvedTheme}
+                    controlConfig={options.controlConfig}
                     ariaLabel={ariaLabel}
                   />
                 </div>
@@ -473,13 +507,19 @@ export const FormBuilder = forwardRef<FormBuilderRef, FormBuilderProps>(function
               onDragCancel={handleDragCancel}
             >
               <div className="cfb-builder__body">
-                <ControlPalette i18n={i18n} disabled={readOnly} onAdd={handlePaletteAdd} />
+                <ControlPalette
+                  i18n={i18n}
+                  disabled={readOnly}
+                  onAdd={handlePaletteAdd}
+                  registeredControls={getRegisteredControls()}
+                />
                 <BuilderCanvas
                   definition={state.definition}
                   selectedId={state.selectedId}
                   i18n={i18n}
                   formId={`${builderId}-canvas`}
                   readOnly={readOnly}
+                  controlConfig={options.controlConfig}
                   onSelect={handleSelect}
                   onDuplicate={handleDuplicate}
                   onRemove={handleRemove}

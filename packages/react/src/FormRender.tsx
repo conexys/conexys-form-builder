@@ -10,6 +10,7 @@ import type {
 } from '@conexys/form-builder-core'
 
 import { FormRenderContext, type FormRenderContextValue } from './context'
+import type { ControlConfigMap } from './controls/registry'
 import { cx } from './field-utils'
 import { FieldRenderer } from './fields/FieldRenderer'
 import { useFormRender } from './hooks/useFormRender'
@@ -48,6 +49,8 @@ export interface FormRenderProps {
   disabled?: boolean
   /** Solo lectura: no se emiten cambios desde la UI. */
   readOnly?: boolean
+  /** Configuración por tipo para controles personalizados (`controlConfig[type]`). */
+  controlConfig?: ControlConfigMap
   /** Si se indica, añade un botón de envío al final. */
   submitLabel?: string
   /** Usa validación nativa del navegador (`noValidate = false`). */
@@ -85,6 +88,7 @@ export const FormRender = forwardRef<FormRenderRef, FormRenderProps>(function Fo
     layout = 'vertical',
     disabled = false,
     readOnly = false,
+    controlConfig,
     submitLabel,
     nativeValidation = false,
     className,
@@ -129,6 +133,7 @@ export const FormRender = forwardRef<FormRenderRef, FormRenderProps>(function Fo
     errors: form.errors,
     disabled,
     readOnly,
+    controlConfig,
     setValue: (field, value) => {
       if (readOnly) {
         return

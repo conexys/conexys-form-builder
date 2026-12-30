@@ -6,6 +6,8 @@ import type {
   I18nOverrides,
 } from '@conexys/form-builder-core'
 
+import type { ControlConfigMap } from '../controls/registry'
+
 /** Vistas del editor. */
 export type BuilderView = 'edit' | 'preview' | 'render'
 
@@ -31,6 +33,8 @@ export interface FormBuilderOptions {
   /** Límite del historial undo/redo (por defecto 100). */
   historyLimit?: number
   actionButtons?: FormBuilderActionButton[]
+  /** Configuración por tipo para controles personalizados (`controlConfig[type]`). */
+  controlConfig?: ControlConfigMap
 }
 
 /** Props de `<FormBuilder />`. */

@@ -13,11 +13,9 @@ Para quien construye y mantiene formularios con el paquete.
 - [i18n](./i18n.md)
 - [Temas y estilos](./temas.md)
 - [Editor visual](./editor.md)
+- [Personalización: atributos y eventos](./customization.md)
+- [Recetas](./recipes.md)
 - [Migrar formularios existentes](./migrar-formularios-existentes.md)
-- Personalización: atributos y eventos de campo — _F5_
-- Plugins de control — _F5_
-- i18n — _F5_
-- Recetas — _F6_
 
 ## Documentación técnica
 
@@ -25,7 +23,15 @@ Para quien integra el paquete en una aplicación o contribuye al código.
 
 - [Arquitectura](./architecture.md)
 - [API pública](./api.md)
+
+### Decisiones de arquitectura (ADR)
+
 - [ADR-001 — Arquitectura, paquetes y API pública](./adr/001-arquitectura-y-api-publica.md)
+- [ADR-002 — Store inmutable, comandos puros e historial](./adr/002-store-inmutable-y-comandos.md)
+- [ADR-003 — FormRender controlado y valores derivados](./adr/003-formrender-controlado-y-valores-derivados.md)
+- [ADR-004 — Compatibilidad con el formato `component`](./adr/004-compatibilidad-formato-component.md)
+- [ADR-005 — Registro abierto de controles y plugins](./adr/005-registro-de-controles-y-plugins.md)
+- [ADR-006 — Editor: dnd-kit, panel de propiedades y extensiones](./adr/006-editor-dnd-kit-panel-y-extensiones.md)
 
 ## Estado de la documentación
 
@@ -37,5 +43,5 @@ Para quien integra el paquete en una aplicación o contribuye al código.
 | F3   | `<FormBuilder>`, atajos y edición                                            | ✅     |
 | F4   | Controles y subtipos completos, `registerControl`                            | ✅     |
 | F5   | Extensibilidad: typeUserAttrs/Events, plugins, i18n, plantillas, atajos, RTL | ✅     |
-| F6   | Recetas y demo publicable                                                    | ⏳     |
+| F6   | Docs completas (customización, recetas, ADRs, TSDoc), demo publicable y e2e  | ✅     |
 | F7   | Publicación y CI                                                             | ⏳     |

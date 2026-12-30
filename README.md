@@ -2,7 +2,16 @@
 
 Editor visual de formularios con drag & drop y renderer para React. TypeScript estricto, sin jQuery, con definición JSON validada, eventos, plugins, i18n y temas.
 
-> **Estado:** F5 completada — `schema`/`core` (F1), `<FormRender />` (F2), `<FormBuilder />` (F3), controles y `registerControl` (F4), y extensibilidad completa: `typeUserAttrs`, `typeUserEvents`, `controlPlugin`, i18n global, plantillas, atajos, RTL y accesibilidad (F5). Ver [estado por fases](./docs/README.md#estado-de-la-documentación) y [documentación](./docs/README.md).
+> **Estado:** F6 completada — paquete funcional con editor, renderer, extensibilidad, documentación completa, demo por secciones y e2e con Playwright. Queda F7 (CI de publicación y publicar `0.1.0` en npm con OK explícito).
+
+## Características
+
+- **Editor visual** `<FormBuilder />`: paleta de 15 tipos, drag & drop (dnd-kit), panel de propiedades completo (subtipos, opciones, límites, `attrs`, `controlConfig`), duplicar/eliminar, undo/redo, vista previa responsive, modo render, plantillas, atajos y RTL.
+- **Renderer** `<FormRender />`: controlado o no controlado, validación accesible, errores externos, temas con variables `--cfb-*`, layouts y `dir`.
+- **Modelo JSON versionado** `{ version: 1, fields }` con Zod, normalización, errores legibles y migraciones (`@conexys/form-builder-schema`).
+- **Motor sin framework** `@conexys/form-builder-core`: store inmutable, comandos, historial undo/redo, serialización, `getFormData`, i18n es/en y eventos.
+- **Extensibilidad**: `registerControl`, `controlPlugin`, `controlConfig` por tipo, `typeUserAttrs`, `typeUserEvents` y adaptador ida y vuelta con el formato `component` de aplicaciones existentes.
+- **Accesibilidad**: labels reales, `aria-*`, foco visible, teclado y `prefers-reduced-motion`.
 
 ## Paquetes
 
@@ -10,9 +19,17 @@ Editor visual de formularios con drag & drop y renderer para React. TypeScript e
 | --------------------------------------------------- | ------------------------------------------------------------------------------ |
 | [`@conexys/form-builder`](./packages/react)         | Paquete público: `<FormBuilder>`, `<FormRender>`, hooks y estilos              |
 | [`@conexys/form-builder-core`](./packages/core)     | Motor sin framework: store, comandos, historial, serialización, i18n y eventos |
-| [`@conexys/form-builder-schema`](./packages/schema) | Tipos, esquemas de validación, valores por defecto y migraciones del JSON      |
+| [`@conexys/form-builder-schema`](./packages/schema) | Tipos, esquemas de validación, valores por defecto, migraciones y adaptadores  |
 
-## Uso rápido
+## Instalación
+
+```bash
+pnpm add @conexys/form-builder react react-dom
+```
+
+Requiere React ≥ 18.
+
+## Ejemplo mínimo
 
 ```tsx
 import { FormRender, parseDefinition } from '@conexys/form-builder'
@@ -20,28 +37,32 @@ import '@conexys/form-builder/styles.css'
 
 const definition = parseDefinition([
   { type: 'text', name: 'email', subtype: 'email', label: 'Email', required: true },
+  { type: 'checkbox', name: 'acepto', label: 'Acepto los términos', required: true },
 ])
 
-<FormRender
-  definition={definition}
-  theme="conexys"
-  submitLabel="Enviar"
-  onSubmit={(values) => console.log(values)}
-/>
-```
-
-Más en la [guía de primeros pasos](./docs/getting-started.md).
-
-### Editor visual
-
-```tsx
-function MiEditor() {
-  const [definition, setDefinition] = useState<FormDefinition>(parseDefinition([]))
-  return <FormBuilder value={definition} onChange={setDefinition} theme="conexys" />
+export function Contacto() {
+  return (
+    <FormRender
+      definition={definition}
+      theme="conexys"
+      submitLabel="Enviar"
+      onSubmit={(values) => console.log(values)}
+    />
+  )
 }
 ```
 
-Guía completa en [Editor visual](./docs/editor.md).
+## Editor visual
+
+```tsx
+import { useState } from 'react'
+import { FormBuilder, parseDefinition, type FormDefinition } from '@conexys/form-builder'
+
+export function MiEditor() {
+  const [definition, setDefinition] = useState<FormDefinition>(() => parseDefinition([]))
+  return <FormBuilder value={definition} onChange={setDefinition} theme="conexys" />
+}
+```
 
 ## Desarrollo
 
@@ -53,6 +74,7 @@ pnpm typecheck
 pnpm lint
 pnpm test
 pnpm build
+pnpm e2e        # build + Playwright sobre apps/demo
 pnpm dev        # playground en apps/demo
 ```
 
@@ -62,15 +84,16 @@ pnpm dev        # playground en apps/demo
 packages/schema   @conexys/form-builder-schema
 packages/core     @conexys/form-builder-core
 packages/react    @conexys/form-builder
-apps/demo         playground Vite
-docs/             guía de usuario, documentación técnica y ADRs
+apps/demo         demo Vite con secciones (básico, editor, render, plugins, plantillas) + e2e Playwright
+docs/             guía de usuario, documentación técnica, recetas y ADRs
+examples/         definiciones JSON de ejemplo
 ```
 
 ## Documentación
 
-- [Guía de usuario](./docs/README.md#guía-de-usuario)
-- [Documentación técnica](./docs/README.md#documentación-técnica)
-- [Decisiones de arquitectura (ADR)](./docs/adr/001-arquitectura-y-api-publica.md)
+- [Guía de usuario](./docs/README.md#guía-de-usuario): primeros pasos, controles, controles personalizados, plugins, i18n, temas, editor, personalización, recetas y migración.
+- [Documentación técnica](./docs/README.md#documentación-técnica): arquitectura, API pública y ADRs (001–006).
+- [Primeros pasos](./docs/getting-started.md) · [API](./docs/api.md) · [Editor](./docs/editor.md) · [Plugins](./docs/plugins.md) · [Recetas](./docs/recipes.md).
 
 ## Licencia
 

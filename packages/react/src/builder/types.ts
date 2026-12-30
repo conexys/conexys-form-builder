@@ -18,18 +18,26 @@ export type BuilderDevice = 'desktop' | 'tablet' | 'mobile'
 
 /** Botón extra de la toolbar del editor. */
 export interface FormBuilderActionButton {
+  /** Identificador estable del botón. */
   id: string
+  /** Texto visible. */
   label: string
+  /** Clase CSS adicional. */
   className?: string
   disabled?: boolean
+  /** Recibe la definición actual al pulsar. */
   onClick?: (definition: FormDefinition) => void
 }
 
 /** Plantilla de formulario (preset JSON) que se puede cargar desde la toolbar. */
 export interface FormTemplate {
+  /** Identificador estable de la plantilla. */
   id: string
+  /** Nombre visible en la toolbar y en la demo. */
   label: string
+  /** Descripción opcional. */
   description?: string
+  /** Definición canónica (se valida con `parseDefinition` al cargar). */
   definition: FormDefinition
 }
 
